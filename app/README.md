@@ -34,12 +34,13 @@ flutter run -d emulator-5554
 
 ```powershell
 flutter analyze
-flutter test      # 195 tests
-flutter build apk --debug
+flutter test      # 198 tests
+flutter build apk --debug --flavor darky
 ```
 
 APK: `app/build/app/outputs/flutter-apk/app-debug.apk`.
-Релиз: `flutter build apk --release`; подпись и ключ — [RELEASE.md](../RELEASE.md).
+Релиз: `..\tools\build-brand.ps1 -Brand darky` или `-Brand virage`;
+подпись и ключ — [RELEASE.md](../RELEASE.md).
 
 ## Что уже есть
 

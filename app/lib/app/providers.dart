@@ -11,7 +11,7 @@ import '../core/storage/session.dart';
 import '../core/storage/session_store.dart';
 import '../core/time/branch_clock.dart';
 
-final appConfigProvider = Provider<AppConfig>((ref) => AppConfig.defaults);
+final appConfigProvider = Provider<AppConfig>((ref) => AppConfig.forCurrentBrand());
 
 final chromeVersionProvider = Provider<ChromeVersionProvider>((ref) {
   final config = ref.watch(appConfigProvider);

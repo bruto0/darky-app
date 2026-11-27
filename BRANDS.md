@@ -1,0 +1,56 @@
+# Бренды и сборка
+
+В проекте два Android-бренда с разными applicationId, поэтому оба приложения
+можно установить на одно устройство одновременно.
+
+| Алиас | Application ID | URL | Имя (en / ru) | Заголовок окна |
+|---|---|---|---|---|
+| Darky / Дарки | `ru.darky.dance` | `https://4621c03198bd6735334088.impulsemini.ru` | D'arky / Дарки | D'arky |
+| Virage / Вираж / Хало | `ru.darky.dance.virage` | `https://viragestudiogmailcom.impulsecrm.ru` | Virage / Вираж | Вираж \| ХАЛО |
+
+Имя приложения берётся из Android-ресурсов и зависит от языка системы:
+`values/strings.xml` и `values-ru/strings.xml`. Virage использует собственные
+иконки, adaptive icon, splash и локальные строки в
+`app/android/app/src/virage/res`.
+
+## Команды
+
+```powershell
+# Текущий бренд D'arky
+.\tools\build-brand.ps1 -Brand darky
+
+# Virage / ХАЛО
+.\tools\build-brand.ps1 -Brand virage
+```
+
+Скрипт принимает алиасы `darky`, `дарки`, `virage`, `вираж`, `halo`, `хало`.
+Команды «собери под дарки» и «собери под хало» означают запуск соответствующего
+алиаса.
+
+Артефакты не перезаписывают друг друга:
+
+```text
+dist/darky/Darky-1.1.0-11.apk
+dist/darky/Darky-1.1.0-11.aab
+dist/virage/Virage-1.1.0-11.apk
+dist/virage/Virage-1.1.0-11.aab
+```
+
+Внутри `app/build` Flutter также использует разные имена:
+`app-darky-release.apk` и `app-virage-release.apk`.
+
+## Как добавить ещё один бренд
+
+1. Добавить значение в `AppBrand` (`app/lib/core/config/brand.dart`): алиас,
+   URL, имена, заголовок, applicationId.
+2. Добавить product flavor в `app/android/app/build.gradle.kts`.
+3. Добавить ресурсы `src/<flavor>/res/values/strings.xml` и
+   `values-ru/strings.xml`.
+4. Положить иконки и adaptive icon в `src/<flavor>/res`.
+5. Добавить алиас в `tools/build-brand.ps1`.
+
+## iOS
+
+Dart-конфигурация `BRAND` меняет URL и заголовок окна и на iOS. Отдельные
+iOS-бандлы и иконки для Virage в этот этап не входят: iOS-проект пока
+собирается как один bundle `ru.darky.dance`.

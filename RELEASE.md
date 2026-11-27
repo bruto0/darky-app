@@ -4,12 +4,12 @@
 
 ```powershell
 . .\tools\env.ps1
-cd app
-flutter build apk --release
+.\tools\build-brand.ps1 -Brand darky   # или -Brand virage
 ```
 
-Результат: `app/build/app/outputs/flutter-apk/app-release.apk` (universal APK,
-`ru.darky.dance`, version `1.0.9+10`, targetSdk 35).
+Результат: `app/build/app/outputs/flutter-apk/app-darky-release.apk` и
+`app/build/app/outputs/flutter-apk/app-virage-release.apk` (universal APK,
+`ru.darky.dance` и `ru.darky.dance.virage`, version `1.1.0+11`, targetSdk 35).
 
 ## Подпись
 
@@ -42,7 +42,8 @@ release собирается с debug-подписью (для локально�
 
 - Устройство: **HONOR BVL-AN16**, Android 17.
 - Debug-сборка удалена (у неё другая подпись), release установлен через
-  wireless adb: `versionName=1.0.9`, `versionCode=10`.
+  wireless adb: `versionName=1.1.0`, `versionCode=11`.
+- Для двух брендов собирать через `tools/build-brand.ps1`; см. [BRANDS.md](BRANDS.md).
 - Приложение запускается на экране нативного входа; телефон подставился
   Android Password Manager (autofill).
 - Release использует `FLAG_SECURE`, поэтому системные скриншоты экрана

@@ -17,6 +17,7 @@ class DarkyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeControllerProvider);
     final session = ref.watch(sessionControllerProvider);
+    final config = ref.watch(appConfigProvider);
 
     final theme = mode == AppThemeMode.pink ? AppTheme.pink : AppTheme.light;
     final darkTheme = AppTheme.dark;
@@ -31,7 +32,7 @@ class DarkyApp extends ConsumerWidget {
     return session.when(
       loading: () => MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: "D'arky",
+        title: config.brand.windowTitle,
         theme: darkTheme,
         home: const _BootScreen(),
         locale: const Locale('ru', 'RU'),
@@ -40,7 +41,7 @@ class DarkyApp extends ConsumerWidget {
       ),
       error: (error, stackTrace) => MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: "D'arky",
+        title: config.brand.windowTitle,
         theme: darkTheme,
         home: _BootError(
           onRetry: () => ref.invalidate(sessionControllerProvider),
@@ -51,7 +52,7 @@ class DarkyApp extends ConsumerWidget {
       ),
       data: (_) => MaterialApp.router(
         debugShowCheckedModeBanner: false,
-        title: "D'arky",
+        title: config.brand.windowTitle,
         theme: theme,
         darkTheme: darkTheme,
         themeMode: themeMode,

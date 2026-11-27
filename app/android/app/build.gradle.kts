@@ -49,6 +49,19 @@ android {
         }
     }
 
+    flavorDimensions += "brand"
+
+    productFlavors {
+        create("darky") {
+            dimension = "brand"
+            applicationId = "ru.darky.dance"
+        }
+        create("virage") {
+            dimension = "brand"
+            applicationId = "ru.darky.dance.virage"
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = if (keystorePropertiesFile.exists()) {

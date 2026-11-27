@@ -25,7 +25,7 @@
 
 **MVP-разделы (20.11.2026):** реализованы профиль/абонементы, расписание
 (stickers/changes, фильтры, FAB), посещения, покупки, записи. `flutter analyze` — 0,
-`flutter test` — **195 тестов**, debug APK собран. Живой прогон на **AVD API 37**
+`flutter test` — **198 тестов**, debug APK собран. Живой прогон на **AVD API 37**
 (эмулятор `Medium_Phone_API_37.0`, сеть через NAT): нативный вход → home;
 2 абонемента, 20 занятий дня, 90 посещений, 9 операций, 1 запись, QR-баркод.
 На AVD API 35 в этом окружении сеть/System UI нестабильны (эмулятор), поэтому
@@ -89,8 +89,8 @@ cd app
 flutter pub get
 flutter analyze
 flutter test
-flutter build apk --debug
-flutter build appbundle --release
+flutter build apk --debug --flavor darky
+flutter build appbundle --release --flavor darky
 ```
 
 Интеграционные тесты на эмуляторе:

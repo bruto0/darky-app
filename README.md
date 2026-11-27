@@ -1,6 +1,6 @@
 # D'arky — мобильное приложение клиента D'arky Dance
 
-**Статус:** Foundation, Auth и MVP-разделы готовы: профиль/абонементы, расписание, посещения, покупки, баллы, записи. Вход нативный (D15), восстановление — в браузере (D16). Проверено на **AVD API 37** с живым API (тестовый клиент): 5 табов, два абонемента, заморозка «Профи», 20 занятий дня, 90 посещений, 9 операций, 1 запись. 195 тестов, release APK 1.0.9.
+**Статус:** Foundation, Auth и MVP-разделы готовы: профиль/абонементы, расписание, посещения, покупки, баллы, записи. Вход нативный (D15), восстановление — в браузере (D16). Проверено на **AVD API 37** с живым API (тестовый клиент): 5 табов, два абонемента, заморозка «Профи», 20 занятий дня, 90 посещений, 9 операций, 1 запись. 198 тестов, release APK 1.1.0: Darky и Virage.
 
 | Что | Где |
 |---|---|
@@ -45,8 +45,8 @@
 . .\tools\env.ps1
 cd app
 flutter analyze   # 0 issues
-flutter test      # 195 тестов
-flutter build apk --debug
+flutter test      # 198 тестов
+flutter build apk --debug --flavor darky
 ```
 
 Готово: 2 темы с сохранением, 5 табов, `ApiClient` с L2-профилем и Brotli/Zstd, `ChromeVersionProvider` + `<queries>`, `SessionStore`, `BranchClock`, `JsonCache`, логирование с redaction, контракты/fakes, фикстуры, иконка/adaptive/splash. Auth: нативные поля, `phone_info`/`check_password`, `widget_client_lk/search`, сессия в Keystore. Данные: `widget_client_lk/accounts`, `widget_schedule/list` + stickers/changes, `visits`, `deposits`, `widget_client_lk/bonuses`, `widget_client_lk/schedule`, `barcode`; UI-разделы и тесты расписания/истории/записей/аккаунта. Проверено на AVD API 37 с живым API.
