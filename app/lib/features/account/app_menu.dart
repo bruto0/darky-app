@@ -187,7 +187,7 @@ class _AboutAppDialog extends StatelessWidget {
                       borderRadius: BorderRadius.circular(15),
                     ),
                     child: Text(
-                      'D',
+                      config.brand.appNameEn.substring(0, 1),
                       style: text.titleLarge?.copyWith(color: palette.bg),
                     ),
                   ),
@@ -196,7 +196,7 @@ class _AboutAppDialog extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("D'arky", style: text.titleLarge),
+                        Text(config.brand.windowTitle, style: text.titleLarge),
                         Text(
                           'Мобильный кабинет клуба',
                           style: text.bodySmall?.copyWith(color: palette.muted),
@@ -208,8 +208,8 @@ class _AboutAppDialog extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Абонементы, расписание, посещения и записи D\'arky Dance '
-                'в одном приложении.',
+                'Абонементы, расписание, посещения и записи '
+                '${config.brand.studioName} в одном приложении.',
                 style: text.bodyLarge,
               ),
               const SizedBox(height: 16),

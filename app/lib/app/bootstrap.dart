@@ -19,7 +19,7 @@ Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('ru_RU');
 
-  final config = AppConfig.defaults;
+  final config = AppConfig.forCurrentBrand();
   final prefs = await SharedPreferences.getInstance();
   final chromeProvider = PlatformChromeVersionProvider(
     fallbackMajor: config.defaultChromeMajor,

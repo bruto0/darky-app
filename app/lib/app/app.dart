@@ -144,11 +144,12 @@ class _BootError extends StatelessWidget {
   }
 }
 
-class _BrandMark extends StatelessWidget {
+class _BrandMark extends ConsumerWidget {
   const _BrandMark();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final title = ref.watch(appConfigProvider).brand.windowTitle;
     return Container(
       width: 64,
       height: 64,
@@ -157,9 +158,9 @@ class _BrandMark extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       alignment: Alignment.center,
-      child: const Text(
-        'D',
-        style: TextStyle(
+      child: Text(
+        title.isEmpty ? 'D' : title.substring(0, 1),
+        style: const TextStyle(
           fontFamily: 'Manrope',
           fontSize: 34,
           fontWeight: FontWeight.w800,

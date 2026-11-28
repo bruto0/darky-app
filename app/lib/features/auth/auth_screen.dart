@@ -110,7 +110,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     ),
                     alignment: Alignment.center,
                     child: Text(
-                      'D',
+                      config.brand.appNameEn.substring(0, 1),
                       style: text.titleMedium?.copyWith(
                         color: palette.bg,
                         fontWeight: FontWeight.w800,
@@ -122,13 +122,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "D'arky",
+                        config.brand.windowTitle,
                         style: text.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       Text(
-                        "D'arky Dance · личный кабинет",
+                        '${config.brand.studioName} · личный кабинет',
                         style: text.bodySmall,
                       ),
                     ],

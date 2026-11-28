@@ -13,12 +13,14 @@ abstract class SessionStore {
 
 /// Android Keystore / iOS Keychain backed store.
 class SecureSessionStore implements SessionStore {
-  SecureSessionStore({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage();
-
-  static const _key = 'darky.session.v1';
+  SecureSessionStore({
+    FlutterSecureStorage? storage,
+    String? key,
+  })  : _storage = storage ?? const FlutterSecureStorage(),
+        _key = key ?? 'darky.session.v1';
 
   final FlutterSecureStorage _storage;
+  final String _key;
 
   @override
   Future<Session?> read() async {

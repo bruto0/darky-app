@@ -45,8 +45,10 @@ final jsonCacheProvider = Provider<JsonCache>((ref) {
   throw UnimplementedError('JsonCache must be overridden at bootstrap');
 });
 
-final sessionStoreProvider =
-    Provider<SessionStore>((ref) => SecureSessionStore());
+final sessionStoreProvider = Provider<SessionStore>((ref) {
+  final brand = ref.watch(appConfigProvider).brand;
+  return SecureSessionStore(key: '${brand.name}.session.v1');
+});
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return WidgetAuthRepository(

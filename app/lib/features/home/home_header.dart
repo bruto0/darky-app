@@ -11,10 +11,12 @@ class HomeHeader extends StatelessWidget {
   const HomeHeader({
     super.key,
     required this.profile,
+    required this.brandTitle,
     required this.onLogout,
   });
 
   final ClientProfile profile;
+  final String brandTitle;
   final VoidCallback onLogout;
 
   @override
@@ -35,7 +37,7 @@ class HomeHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(11),
               ),
               child: Text(
-                'D',
+                brandTitle.isEmpty ? 'D' : brandTitle.substring(0, 1),
                 style: text.titleMedium?.copyWith(
                   color: palette.bg,
                   fontWeight: FontWeight.w800,
@@ -47,7 +49,9 @@ class HomeHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "D'arky",
+                  brandTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: text.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),

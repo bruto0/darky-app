@@ -43,6 +43,7 @@ class HomeScreen extends ConsumerWidget {
     }
 
     final accounts = ref.watch(accountsProvider);
+    final config = ref.watch(appConfigProvider);
 
     return Scaffold(
       backgroundColor: palette.bg,
@@ -70,6 +71,7 @@ class HomeScreen extends ConsumerWidget {
                       sliver: SliverToBoxAdapter(
                         child: HomeHeader(
                           profile: session.profile,
+                          brandTitle: config.brand.windowTitle,
                           onLogout: () => _logout(context, ref),
                         ),
                       ),

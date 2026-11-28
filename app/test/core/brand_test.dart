@@ -20,6 +20,8 @@ void main() {
     expect(brand.appNameForLanguage('ru-RU'), 'Вираж');
     expect(brand.appNameForLanguage('en-US'), 'Virage');
     expect(brand.applicationId, 'ru.impulsecrm.virage');
+    expect(brand.widgetId, 3);
+    expect(AppBrand.darky.widgetId, 2);
   });
 
   test('default config keeps the Darky alias', () {

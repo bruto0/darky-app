@@ -21,7 +21,7 @@ class AppConfig {
     branchId: 1,
     branchTimezoneOffsetMinutes: 420,
     defaultChromeMajor: 156,
-    appVersion: '1.2.0',
+    appVersion: '1.2.3',
   );
 
   /// Resolves the brand selected by `--dart-define=BRAND=...`.
@@ -29,7 +29,7 @@ class AppConfig {
     final brand = AppBrand.current;
     return AppConfig(
       baseUrl: brand.baseUrl,
-      widgetId: 2,
+      widgetId: brand.widgetId,
       branchId: 1,
       branchTimezoneOffsetMinutes: 420,
       defaultChromeMajor: 156,
