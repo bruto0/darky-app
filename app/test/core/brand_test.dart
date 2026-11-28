@@ -19,7 +19,7 @@ void main() {
     expect(brand.windowTitle, 'Вираж | ХАЛО');
     expect(brand.appNameForLanguage('ru-RU'), 'Вираж');
     expect(brand.appNameForLanguage('en-US'), 'Virage');
-    expect(brand.applicationId, 'ru.darky.dance.virage');
+    expect(brand.applicationId, 'ru.impulsecrm.virage');
   });
 
   test('default config keeps the Darky alias', () {

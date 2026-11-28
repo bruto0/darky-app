@@ -26,7 +26,7 @@
 5. **Действия:** оплата убрана; «Заморозить» — full width в карточке абонемента, где заморозка доступна (у «Стандарт» её нет — пояснение).
 6. **Отмена записи:** этап 6 после спайка.
 7. **QR:** в MVP.
-8. **Package id:** `ru.darky.dance`.
+8. **Package id:** `ru.impulsecrm.darky` и `ru.impulsecrm.virage`.
 9. **BFF:** не будет.
 10. **HTTP-профиль:** мимикрия под мобильный Chrome, версия с устройства (Chrome → WebView → default): UA, `Accept`, `Accept-Language`, `Origin`/`Referer`, `Sec-Fetch-*`; cookie-less.
 11. **Авторизация (D15):** нативный логин телефон + пароль, `phone_info` → `check_password` → `search`; WebView из auth убран. **Восстановление (D16):** ссылка открывает `/widget/2` во внешнем браузере.
@@ -144,7 +144,7 @@ SessionStore (Keystore) → ApiClient (client_id + secret в body) → репо�
 | `browserProfile` | Chrome mobile **L2**, версия динамическая: `com.android.chrome` → WebView → `defaultChromeMajor`; UA, `Accept`, device `Accept-Language`, `Sec-Fetch-*`, low-entropy `Sec-CH-UA*`, `Priority`; `Origin`/`Referer` из `baseUrl`; cookie-less |
 | `compression` | `gzip, deflate, br, zstd`; обязательны Brotli/Zstd-декодеры и тест по `Content-Encoding` |
 | `defaultChromeMajor` | `156` — fallback, если Chrome/WebView недоступны; обновлять с релизами |
-| `appPackage` | `ru.darky.dance` |
+| `appPackage` | `ru.impulsecrm.darky` / `ru.impulsecrm.virage` |
 | `enableBarcode` | `true` |
 | `enableFreeze` | `true` (веб-сценарий клуба) |
 | `enableCancel` | `true` (после спайка) |
@@ -533,7 +533,7 @@ ChromeHints: low-entropy Sec-CH-UA/Mobile/Platform, GREASE из таблицы; 
 headers ApiClient L2: Chrome mobile с major с устройства (UA, Accept, device Accept-Language, Origin/Referer, Sec-Fetch, low-entropy Sec-CH-UA*, Priority), Accept-Encoding gzip/deflate/br/zstd + декодеры; cookie-less, без X-Requested-With/high-entropy hints;
 контракты и fake-реализации из PLAN.md §4, санитизированные фикстуры, CI-скрипт, README.
 Иконка: design/icon/icon-2048.png → adaptive foreground/background/monochrome, splash.
-Android: minSdk/target 35, compile 36 (требование flutter_secure_storage/shared_preferences_android), edge-to-edge, predictive back, portrait, package ru.darky.dance.
+Android: minSdk/target 35, compile 36 (требование flutter_secure_storage/shared_preferences_android), edge-to-edge, predictive back, portrait, package `ru.impulsecrm.darky` / `ru.impulsecrm.virage`.
 Сборка/тесты: `. .\tools\env.ps1`; JDK 21, Android SDK 36, Flutter 3.50 (BUILD-ENV.md).
 Критерии: flutter analyze 0, flutter test зелёный, запуск на Android 15 emulator, переключение четырёх тем, иконка и 4 таба видны.
 Не реализуй фичи — только каркас, темы и контракты.

@@ -645,7 +645,7 @@ Android Password Manager мог сохранить credential для прило�
 | D6 | Отмена записи | A — этап 6 после спайка API |
 | D7 | QR/штрихкод | A — данные/лист есть, но QR-кнопка с главной убрана по запросу 20.11.2026 |
 | D8 | Демо-профиль | A — «Анна Смирнова» |
-| D9 | Package / bundle id | A — `ru.darky.dance` |
+| D9 | Package / bundle id | Android: `ru.impulsecrm.darky` / `ru.impulsecrm.virage`; iOS bundle пока `ru.darky.dance` |
 | D10 | BFF | A — не в MVP; **BFF не будет** |
 | D11 | Фон расписания | Соответствует выбранной теме (в розовой — розовый блок, как в вебе) |
 | D12 | HTTP-профиль | Мимикрия под мобильный Chrome, **версия с устройства** (Chrome → WebView → default): UA, `Accept`, `Accept-Language`, `Origin`/`Referer`, `Sec-Fetch-*`; cookie-less, без `X-Requested-With`; Client Hints — по D14 |

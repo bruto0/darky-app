@@ -25,7 +25,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "ru.darky.dance"
+        applicationId = "ru.impulsecrm.darky"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 35
@@ -54,11 +54,11 @@ android {
     productFlavors {
         create("darky") {
             dimension = "brand"
-            applicationId = "ru.darky.dance"
+            applicationId = "ru.impulsecrm.darky"
         }
         create("virage") {
             dimension = "brand"
-            applicationId = "ru.darky.dance.virage"
+            applicationId = "ru.impulsecrm.virage"
         }
     }
 

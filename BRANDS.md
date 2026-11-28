@@ -5,8 +5,8 @@
 
 | Алиас | Application ID | URL | Имя (en / ru) | Заголовок окна |
 |---|---|---|---|---|
-| Darky / Дарки | `ru.darky.dance` | `https://4621c03198bd6735334088.impulsemini.ru` | D'arky / Дарки | D'arky |
-| Virage / Вираж / Хало | `ru.darky.dance.virage` | `https://viragestudiogmailcom.impulsecrm.ru` | Virage / Вираж | Вираж \| ХАЛО |
+| Darky / Дарки | `ru.impulsecrm.darky` | `https://4621c03198bd6735334088.impulsemini.ru` | D'arky / Дарки | D'arky |
+| Virage / Вираж / Хало | `ru.impulsecrm.virage` | `https://viragestudiogmailcom.impulsecrm.ru` | Virage / Вираж | Вираж \| ХАЛО |
 
 Имя приложения берётся из Android-ресурсов и зависит от языка системы:
 `values/strings.xml` и `values-ru/strings.xml`. Virage использует собственные
@@ -30,10 +30,10 @@
 Артефакты не перезаписывают друг друга:
 
 ```text
-dist/darky/Darky-1.1.0-11.apk
-dist/darky/Darky-1.1.0-11.aab
-dist/virage/Virage-1.1.0-11.apk
-dist/virage/Virage-1.1.0-11.aab
+dist/darky/Darky-1.2.0-12.apk
+dist/darky/Darky-1.2.0-12.aab
+dist/virage/Virage-1.2.0-12.apk
+dist/virage/Virage-1.2.0-12.aab
 ```
 
 Внутри `app/build` Flutter также использует разные имена:

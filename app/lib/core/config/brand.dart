@@ -10,7 +10,7 @@ enum AppBrand {
     appNameRu: 'Дарки',
     windowTitle: "D'arky",
     baseUrl: 'https://4621c03198bd6735334088.impulsemini.ru',
-    applicationId: 'ru.darky.dance',
+    applicationId: 'ru.impulsecrm.darky',
   ),
   virage(
     alias: 'Virage',
@@ -18,7 +18,7 @@ enum AppBrand {
     appNameRu: 'Вираж',
     windowTitle: 'Вираж | ХАЛО',
     baseUrl: 'https://viragestudiogmailcom.impulsecrm.ru',
-    applicationId: 'ru.darky.dance.virage',
+    applicationId: 'ru.impulsecrm.virage',
   );
 
   const AppBrand({

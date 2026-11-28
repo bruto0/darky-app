@@ -9,7 +9,7 @@
 
 Результат: `app/build/app/outputs/flutter-apk/app-darky-release.apk` и
 `app/build/app/outputs/flutter-apk/app-virage-release.apk` (universal APK,
-`ru.darky.dance` и `ru.darky.dance.virage`, version `1.1.0+11`, targetSdk 35).
+`ru.impulsecrm.darky` и `ru.impulsecrm.virage`, version `1.2.0+12`, targetSdk 35).
 
 ## Подпись
 
@@ -42,7 +42,7 @@ release собирается с debug-подписью (для локально�
 
 - Устройство: **HONOR BVL-AN16**, Android 17.
 - Debug-сборка удалена (у неё другая подпись), release установлен через
-  wireless adb: `versionName=1.1.0`, `versionCode=11`.
+  wireless adb: `versionName=1.2.0`, `versionCode=12`.
 - Для двух брендов собирать через `tools/build-brand.ps1`; см. [BRANDS.md](BRANDS.md).
 - Приложение запускается на экране нативного входа; телефон подставился
   Android Password Manager (autofill).

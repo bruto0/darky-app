@@ -14,7 +14,7 @@
 | Эмулятор | `emulator.exe`; AVD `DARKY_API_35` (Android 15) и `Medium_Phone_API_37.0` |
 | Flutter | `D:\distrib\devel\flutter` — stable 3.50.0, Dart 3.14.0 |
 | Gradle cache | `J:\.gradle` (`GRADLE_USER_HOME`) |
-| Package id | `ru.darky.dance` |
+| Package id | `ru.impulsecrm.darky` / `ru.impulsecrm.virage` |
 | minSdk / targetSdk / compileSdk | 35 / 35 / 36 |
 
 `flutter doctor` использует **JDK 21** (привязан через `flutter config --jdk-dir`), Android toolchain — OK, лицензии приняты. Visual Studio отмечен крестом — для Android он не нужен. Есть предупреждение о двух `adb.exe`; скрипт окружения ставит в PATH adb из Android SDK.
