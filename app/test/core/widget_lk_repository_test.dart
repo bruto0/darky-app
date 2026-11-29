@@ -74,7 +74,7 @@ void main() {
             },
           ],
         };
-      } else if (path.endsWith('/widget_schedule/list')) {
+      } else if (path.endsWith('/widget_client_mobile/schedule')) {
         scheduleBody = lastBody;
         payload = {
           'total': 2,

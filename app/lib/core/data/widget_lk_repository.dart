@@ -39,7 +39,7 @@ class WidgetLkRepository {
     final utcDay = DateTime.utc(day.year, day.month, day.day);
     final seconds = utcDay.millisecondsSinceEpoch ~/ 1000;
     final json = await api.post(
-      '${config.apiBasePath}/widget_schedule/list',
+      '${config.apiBasePath}/widget_client_mobile/schedule',
       _scheduleBody(seconds),
     );
     final items = _items(json, ScheduleItem.fromJson);

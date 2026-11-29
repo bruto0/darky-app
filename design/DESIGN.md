@@ -51,9 +51,9 @@
 | Документированный `/api/public/<сущность>/*` | `Authorization: Basic <API_KEY>` | **Нет.** `client_id`/`secret` к нему не подходят (401). Это API ключа клуба/интеграций, его нельзя класть в APK. |
 | Клиентский виджет `widget_*` | `client_id` + `secret` (кроме публичного расписания) | **Да.** Именно его использует веб-кабинет `/widget/2`. |
 
-Поэтому «использовать полученные `client_id` и `secret` для запросов к API» в этой задаче означает клиентские методы виджета: `widget_client_lk/accounts`, `visits`, `deposits`, `schedule`, `barcode`, `search`, `widget_schedule/list`, `widget_schedule/stickers`, `widget_schedule/changes`. Документированный API из `docs/impulsecrm-api/` остаётся справочником по полям для сотрудничьего контура; BFF не планируется.
+Поэтому «использовать полученные `client_id` и `secret` для запросов к API» в этой задаче означает клиентские методы виджета: `widget_client_lk/accounts`, `visits`, `deposits`, `schedule`, `barcode`, `search`, `widget_client_mobile/schedule`, `widget_schedule/stickers`, `widget_schedule/changes`. Документированный API из `docs/impulsecrm-api/` остаётся справочником по полям для сотрудничьего контура; BFF не планируется.
 
-Общее расписание (`widget_schedule/list`) вендор отдаёт **без авторизации**, как и веб-виджет. Приложение запрашивает его так же; `client_id`/`secret` нужны для персональных данных (абонементы, посещения, покупки, «мои записи»).
+Общее расписание (`widget_client_mobile/schedule`) вендор отдаёт **без авторизации**, как и веб-виджет. Приложение запрашивает его так же; `client_id`/`secret` нужны для персональных данных (абонементы, посещения, покупки, «мои записи»).
 
 ---
 
@@ -537,7 +537,7 @@ Android Password Manager мог сохранить credential для прило�
 | Срок | `endDate` |
 | Цвет карточки | `typeColor` / тип (`groupAccount` — розовый, `individualAccount` — зелёный), адаптация под тему |
 
-### 6.3. Расписание (`widget_schedule/list`)
+### 6.3. Расписание (`widget_client_mobile/schedule`)
 
 | UI | Поле |
 |---|---|

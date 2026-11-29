@@ -50,7 +50,7 @@ APK: `app/build/app/outputs/flutter-apk/app-debug.apk`.
 - **Абонемент/профиль** — `widget_client_lk/accounts`, карточки «Профи»/«Стандарт»,
   счётчики пакетов, срок, per-account заморозка, выход, меню `⋮`,
   диалог четырёх тем. Расписание встроено в тот же `CustomScrollView`.
-- **Расписание** — `widget_schedule/list` + `stickers`/`changes`, день/неделя,
+- **Расписание** — `widget_client_mobile/schedule` + `stickers`/`changes`, день/неделя,
   фильтры зал/преподаватель, privacy для чужих индив/аренды, FAB обновления
   с drag/clamp и сохранением позиции.
 - **Посещения** — `widget_client_lk/visits`, сортировка `visit_date desc`,

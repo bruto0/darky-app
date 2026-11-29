@@ -344,7 +344,7 @@ UI-маппинг — таблица в [DESIGN.md §5.7](design/DESIGN.md#57-о
 
 **Deliverables:**
 
-- DTO/репозиторий `widget_schedule/list` (from=to=начало дня в поясе клуба), `stickers`, `changes`.
+- DTO/репозиторий `widget_client_mobile/schedule` (from=to=начало дня в поясе клуба), `stickers`, `changes`.
 - `ScheduleSection` как sliver для `CustomScrollView` (не вложенный `ListView`).
 - Неделя, переключение дня, фильтры зал/преподаватель (клиентская фильтрация по загруженному дню; опции из несфильтрованных данных).
 - Карточки: группа, своё «индив», чужое «индив» (компакт), своя/чужая аренда (D4), стикеры, замены.
