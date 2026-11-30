@@ -8,8 +8,9 @@
 - macOS с Xcode (проект проверялся под iOS 15.0; используйте актуальный Xcode).
 - Flutter `3.50.0` и Dart `3.14.0`.
 - CocoaPods (`sudo gem install cocoapods`).
-- Apple Developer team с bundle ID `ru.darky.dance` — для установки на
-  устройство или сборки IPA. Для запуска в симуляторе Apple-подпись не нужна.
+- Apple Developer team с bundle ID `ru.impulsecrm.darky` и/или
+  `ru.impulsecrm.virage` — для установки на устройство или сборки IPA. Для
+  запуска в симуляторе Apple-подпись не нужна.
 
 ## Первичная настройка
 
@@ -38,8 +39,9 @@ open ios/Runner.xcworkspace
 1. Откройте `Runner.xcworkspace`.
 2. Выберите target **Runner** → **Signing & Capabilities**.
 3. Укажите свою **Team**.
-4. Bundle Identifier уже задан: `ru.darky.dance`; не меняйте его без
-   соответствующего профиля.
+4. Bundle Identifier задаётся брендом через `Brand.xcconfig`
+   (`ru.impulsecrm.darky` или `ru.impulsecrm.virage`); не меняйте его вручную
+   без соответствующего профиля.
 5. Для локальной сборки включите **Automatically manage signing**.
 
 Сертификат и provisioning profile должны соответствовать bundle ID и Team.
@@ -49,9 +51,9 @@ open ios/Runner.xcworkspace
 
 Keychain Sharing уже добавлен в `Runner/Runner.entitlements` — он нужен
 `flutter_secure_storage` для хранения сессии. В Apple Developer у App ID
-`ru.darky.dance` должна быть включена capability **Keychain Sharing**; без
-неё provisioning profile не совпадёт с entitlements, и сборка на устройство
-завершится ошибкой подписи.
+`ru.impulsecrm.darky` и `ru.impulsecrm.virage` должна быть включена capability
+**Keychain Sharing**; без неё provisioning profile не совпадёт с entitlements,
+и сборка на устройство завершится ошибкой подписи.
 
 ## Запуск и сборка
 
@@ -60,15 +62,18 @@ Keychain Sharing уже добавлен в `Runner/Runner.entitlements` — о�
 cd app
 flutter run -d <device-id>
 
-# Release IPA (подпись берётся из Xcode)
-./tools/ios-build.sh
-
-# Либо напрямую
-flutter build ipa --release
+# Release IPA для выбранного бренда
+./tools/ios-build-brand.sh darky
+./tools/ios-build-brand.sh virage
 ```
 
-IPA появится в `app/build/ios/ipa/`, архив — в
-`app/build/ios/archive/`.
+Либо вручную, предварительно выбрав бренд:
+`Brand.xcconfig` + `InfoPlist.strings` меняются скриптом. Прямой
+`flutter build ipa --release` собирает тот бренд, который сейчас записан в
+`app/ios/Brand.xcconfig` (по умолчанию Darky).
+
+IPA появится в `app/build/ios/ipa/`, копия — в
+`dist/ios/Darky-<version>.ipa` или `dist/ios/Virage-<version>.ipa`.
 
 ## Проверка без подписи
 
@@ -87,7 +92,8 @@ flutter build ios --release --no-codesign
 `ios-release`. Для него нужны загруженные в Codemagic:
 
 - App Store distribution `.p12`;
-- App Store provisioning profile для `ru.darky.dance`.
+- App Store provisioning profiles для `ru.impulsecrm.darky` и
+  `ru.impulsecrm.virage`.
 
 Workflow собирает только `.ipa` и не публикует его в TestFlight/App Store.
 
@@ -97,7 +103,7 @@ Workflow собирает только `.ipa` и не публикует его 
 |---|---|
 | `No Podfile found` | Убедитесь, что `app/ios/Podfile` существует и выполнен `pod install`. |
 | `No such module` / плагин не найден | Откройте `Runner.xcworkspace`, а не `Runner.xcodeproj`; повторите `pod install`. |
-| Ошибка подписи | Team, bundle ID `ru.darky.dance`, срок действия профиля и соответствие сертификата. |
+| Ошибка подписи | Team, bundle ID (`ru.impulsecrm.darky`/`ru.impulsecrm.virage`), срок действия профиля и соответствие сертификата. |
 | Изменения Podfile не применяются | `cd app/ios && pod install`, затем Clean Build Folder в Xcode. |
 | `flutter_secure_storage` не сохраняет сессию | Проверьте, что target использует `Runner/Runner.entitlements` и Keychain Sharing включён. |
 

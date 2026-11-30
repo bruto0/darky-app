@@ -51,6 +51,16 @@ dist/virage/Virage-1.2.4-16.aab
 
 ## iOS
 
-Dart-конфигурация `BRAND` меняет URL и заголовок окна и на iOS. Отдельные
-iOS-бандлы и иконки для Virage в этот этап не входят: iOS-проект пока
-собирается как один bundle `ru.darky.dance`.
+Для iOS каждый бренд собирается отдельным IPA через
+`tools/ios-build-brand.sh`:
+
+```bash
+./tools/ios-build-brand.sh darky
+./tools/ios-build-brand.sh virage
+```
+
+Bundle ID: `ru.impulsecrm.darky` и `ru.impulsecrm.virage`.
+Имя приложения локализуется через `en.lproj`/`ru.lproj/InfoPlist.strings`:
+D'arky/Дарки и Virage/Вираж. Иконки — `AppIcon` и `AppIcon-Virage`.
+Готовые файлы: `dist/ios/Darky-<version>.ipa` и
+`dist/ios/Virage-<version>.ipa`.

@@ -1,0 +1,5 @@
+// Default brand. tools/ios-build-brand.sh rewrites this file for the selected
+// brand and restores it after the build.
+
+BRAND_BUNDLE_ID = ru.impulsecrm.darky
+BRAND_ICON_NAME = AppIcon

@@ -1,13 +1,8 @@
 #!/usr/bin/env bash
-# Build the iOS release IPA locally after tools/ios-setup.sh and Xcode signing setup.
+# Compatibility wrapper: the default brand is Darky.
+# Use tools/ios-build-brand.sh virage for the Virage IPA.
 
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP_DIR="$ROOT_DIR/app"
-
-cd "$APP_DIR"
-flutter build ipa --release "$@"
-
-echo "IPA artifacts:"
-find build/ios/ipa -maxdepth 1 -name '*.ipa' -print 2>/dev/null || true
+exec "$ROOT_DIR/tools/ios-build-brand.sh" darky "$@"

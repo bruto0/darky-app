@@ -2,18 +2,18 @@
 #
 # Workflows:
 #   * ios-checks  — automatic analyze + unit tests on push / pull request.
-#   * ios-release — manual signed IPA build; no TestFlight/App Store publishing.
+#   * ios-darky   — manual signed IPA for ru.impulsecrm.darky.
+#   * ios-virage  — manual signed IPA for ru.impulsecrm.virage.
 #
-# Signing is manual, with the .p12 certificate and .mobileprovision profile
+# Signing is manual, with .p12 certificates and .mobileprovision profiles
 # uploaded to Codemagic under:
 #   Team settings -> codemagic.yaml settings -> Code signing identities
 #
-# Upload a matching App Store distribution certificate (.p12) and an App Store
-# provisioning profile for bundle ID ru.darky.dance. Codemagic fetches the
-# matching files automatically because distribution_type and bundle_identifier
-# are set below. No certificate or profile is committed to this repository.
+# Upload matching App Store distribution certificate(s) and App Store
+# provisioning profiles for both bundle IDs. No certificate or profile is
+# committed to this repository.
 #
-# The workflow intentionally has no Android jobs.
+# The workflows intentionally have no Android jobs.
 
 workflows:
   ios-checks:
@@ -52,8 +52,8 @@ workflows:
           flutter analyze
           flutter test
 
-  ios-release:
-    name: iOS signed IPA
+  ios-darky:
+    name: iOS Darky signed IPA
     max_build_duration: 90
     instance_type: mac_mini_m2
     environment:
@@ -62,7 +62,7 @@ workflows:
       cocoapods: default
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: ru.darky.dance
+        bundle_identifier: ru.impulsecrm.darky
       cache:
         cache_paths:
           - $HOME/.pub-cache
@@ -83,11 +83,6 @@ workflows:
           cd "$CM_BUILD_DIR/app"
           flutter analyze
           flutter test
-      - name: Install CocoaPods
-        script: |
-          set -euo pipefail
-          cd "$CM_BUILD_DIR/app/ios"
-          pod install --repo-update
       - name: Configure iOS code signing
         script: |
           set -euo pipefail
@@ -95,12 +90,60 @@ workflows:
           xcode-project use-profiles \
             --archive-method=app-store \
             --export-options-plist="$CM_BUILD_DIR/app/ios/ExportOptions.plist"
-      - name: Build signed IPA
+      - name: Build Darky IPA
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          ./tools/ios-build-brand.sh darky \
+            --export-options-plist="$CM_BUILD_DIR/app/ios/ExportOptions.plist"
+    artifacts:
+      - dist/ios/Darky-*.ipa
+      - app/build/ios/archive/*.xcarchive
+
+  ios-virage:
+    name: iOS Virage signed IPA
+    max_build_duration: 90
+    instance_type: mac_mini_m2
+    environment:
+      flutter: 3.50.0
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: ru.impulsecrm.virage
+      cache:
+        cache_paths:
+          - $HOME/.pub-cache
+          - $HOME/Library/Caches/CocoaPods
+          - $HOME/Library/Developer/Xcode/DerivedData
+    # No triggering block: this workflow is started manually from Codemagic.
+    scripts:
+      - name: Flutter doctor
+        script: flutter doctor -v
+      - name: Get Flutter packages
         script: |
           set -euo pipefail
           cd "$CM_BUILD_DIR/app"
-          flutter build ipa --release \
+          flutter pub get
+      - name: Verify and unit tests
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR/app"
+          flutter analyze
+          flutter test
+      - name: Configure iOS code signing
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR/app"
+          xcode-project use-profiles \
+            --archive-method=app-store \
+            --export-options-plist="$CM_BUILD_DIR/app/ios/ExportOptions.plist"
+      - name: Build Virage IPA
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          ./tools/ios-build-brand.sh virage \
             --export-options-plist="$CM_BUILD_DIR/app/ios/ExportOptions.plist"
     artifacts:
-      - app/build/ios/ipa/*.ipa
+      - dist/ios/Virage-*.ipa
       - app/build/ios/archive/*.xcarchive
