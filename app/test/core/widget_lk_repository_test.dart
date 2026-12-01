@@ -185,6 +185,29 @@ void main() {
             },
           ],
         };
+      } else if (path.endsWith('/widget_client_lk/product_types')) {
+        payload = {
+          'total': 2,
+          'items': [
+            [
+              {
+                'id': 7,
+                'name': 'Тест: Минимум',
+                'cost': 250,
+                'discount': 10,
+                'section': {'id': 5, 'name': 'Товары за баллы'},
+              },
+            ],
+            [
+              {
+                'id': 8,
+                'name': 'Тест: Максимум',
+                'cost': 300,
+                'section': {'id': 5, 'name': 'Товары за баллы'},
+              },
+            ],
+          ],
+        };
       } else if (path.endsWith('/schedule') &&
           path.contains('widget_client_lk')) {        payload = {
           'total': 1,
@@ -298,6 +321,21 @@ void main() {
     expect(items, hasLength(1));
     expect(items.single.isRent, isTrue);
     expect(lastBody['filters']['secret'], 'demo-secret');
+  });
+
+  test('loads the branch catalog without client credentials', () async {
+    final products = await repository.productTypes();
+
+    expect(products.map((product) => product.name), [
+      'Тест: Минимум',
+      'Тест: Максимум',
+    ]);
+    expect(products.first.cost, 250);
+    expect(products.first.sectionName, 'Товары за баллы');
+    expect(lastPath, '/api/public/widget_client_lk/product_types');
+    expect(lastBody, {
+      'branch': {'id': 1},
+    });
   });
 
   test('decodes barcode png', () async {

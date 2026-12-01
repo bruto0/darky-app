@@ -7,6 +7,7 @@ import '../models/bonus.dart';
 import '../models/booking.dart';
 import '../models/deposit.dart';
 import '../models/paged.dart';
+import '../models/product.dart';
 import '../models/schedule_item.dart';
 import '../models/visit.dart';
 import '../network/api_client.dart';
@@ -347,6 +348,26 @@ class WidgetLkRepository {
       },
     );
     return _items(json, Booking.fromJson);
+  }
+
+  /// Product catalog of the widget branch.
+  ///
+  /// The endpoint is branch-scoped and does not need the client session:
+  /// `{"branch": {"id": <config.branchId>}}`. The response `items` is an array
+  /// of layout rows (nested arrays), flattened by [parseProductRows].
+  Future<List<Product>> productTypes() async {
+    final json = await api.post(
+      '${config.apiBasePath}/widget_client_lk/product_types',
+      {
+        'branch': {'id': config.branchId},
+      },
+    );
+    _validate(json);
+    final raw = json['items'];
+    if (raw is! List) {
+      throw const ParseFailure('В ответе клуба нет списка items');
+    }
+    return parseProductRows(raw);
   }
 
   Future<Uint8List?> barcode(Session session) async {

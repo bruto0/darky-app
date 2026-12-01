@@ -14,16 +14,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Session _session() {
+Session _session({int bonus = 0}) {
   return Session(
     clientId: 255,
     secret: 'demo',
-    profile: const ClientProfile(
+    profile: ClientProfile(
       id: 255,
       firstName: 'Анна',
       lastName: 'Смирнова',
       branchName: 'Главный',
-      bonus: 0,
+      bonus: bonus,
     ),
     createdAt: DateTime.utc(2026, 11, 19),
   );
@@ -89,13 +89,15 @@ Future<void> _pumpHome(
   Size size = const Size(430, 1600),
   double textScale = 1,
   Future<List<Account>>? pendingAccounts,
+  int bonus = 0,
+  Map<String, Object> storedPrefs = const {},
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(storedPrefs);
   final prefs = await SharedPreferences.getInstance();
 
   await tester.pumpWidget(
@@ -103,7 +105,7 @@ Future<void> _pumpHome(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         authRepositoryProvider.overrideWithValue(
-          FakeAuthRepository(session: _session()),
+          FakeAuthRepository(session: _session(bonus: bonus)),
         ),
         if (fail)
           accountsProvider.overrideWith(
@@ -150,6 +152,35 @@ void main() {
     expect(find.byTooltip('Выйти'), findsOneWidget);
     expect(find.byTooltip('Ещё'), findsOneWidget);
     expect(find.text('Расписание'), findsOneWidget);
+  });
+
+  testWidgets('bonus chip is hidden when points display is disabled', (
+    tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      accounts: [_profileAccount()],
+      bonus: 7,
+      storedPrefs: {'show_points': false},
+    );
+
+    expect(find.text('Анна Смирнова'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-bonus-chip')), findsNothing);
+    expect(find.text('7'), findsNothing);
+  });
+
+  testWidgets('bonus chip is shown when points display is enabled', (
+    tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      accounts: [_profileAccount()],
+      bonus: 7,
+      storedPrefs: {'show_points': true},
+    );
+
+    expect(find.byKey(const ValueKey('home-bonus-chip')), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
   });
 
   testWidgets('home fits a 360 dp screen at 1.3 text scale', (tester) async {
@@ -209,6 +240,25 @@ void main() {
     await tester.tap(find.text('Закрыть'));
     await tester.pumpAndSettle();
     expect(find.text('Мобильный кабинет клуба'), findsNothing);
+  });
+
+  testWidgets('points menu item opens the points settings dialog', (
+    tester,
+  ) async {
+    await _pumpHome(tester, accounts: [_profileAccount()]);
+
+    await tester.tap(find.byTooltip('Ещё'));
+    await tester.pumpAndSettle();
+    expect(find.text('Баллы и товары'), findsOneWidget);
+    expect(find.text('О приложении'), findsOneWidget);
+
+    await tester.tap(find.text('Баллы и товары'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Показывать баллы'), findsOneWidget);
+    expect(find.text('Категория товаров за баллы'), findsOneWidget);
+    expect(find.text('Сохранить'), findsOneWidget);
+    expect(find.text('Отмена'), findsOneWidget);
   });
 
   testWidgets('logout asks for confirmation and can be cancelled', (

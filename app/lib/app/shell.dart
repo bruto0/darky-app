@@ -1,54 +1,84 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../core/settings/app_settings.dart';
 import '../core/ui/theme.dart';
+import 'shell_tabs.dart';
 
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  int? _pendingFallbackBranch;
+
+  @override
   Widget build(BuildContext context) {
+    final showPoints = ref.watch(appSettingsProvider).showPoints;
+    final currentBranch = widget.navigationShell.currentIndex;
+    final fallback = hiddenBranchFallback(
+      currentBranch,
+      showPoints: showPoints,
+    );
+    if (fallback != null) {
+      _scheduleFallback(fallback);
+    }
+
+    final selectedIndex = visibleTabIndexForBranch(
+      currentBranch,
+      showPoints: showPoints,
+    );
+    // While the post-frame fallback is pending the current branch has no
+    // visible destination; highlight the branch we are switching to so
+    // selectedIndex never falls outside the visible destinations.
+    final effectiveSelected = selectedIndex >= 0
+        ? selectedIndex
+        : visibleTabIndexForBranch(
+            fallback ?? purchasesBranchIndex,
+            showPoints: showPoints,
+          );
+
     return Scaffold(
-      body: navigationShell,
+      body: widget.navigationShell,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
+        selectedIndex: effectiveSelected < 0 ? 0 : effectiveSelected,
         onDestinationSelected: (index) {
-          navigationShell.goBranch(
+          final branch = branchIndexForVisibleTab(
             index,
-            initialLocation: index == navigationShell.currentIndex,
+            showPoints: showPoints,
+          );
+          if (branch == null) return;
+          widget.navigationShell.goBranch(
+            branch,
+            initialLocation: branch == currentBranch,
           );
         },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet),
-            label: 'Абонемент',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.directions_walk_outlined),
-            selectedIcon: Icon(Icons.directions_walk),
-            label: 'Посещения',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.shopping_bag_outlined),
-            selectedIcon: Icon(Icons.shopping_bag),
-            label: 'Покупки',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.stars_outlined),
-            selectedIcon: Icon(Icons.stars),
-            label: 'Баллы',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.event_outlined),
-            selectedIcon: Icon(Icons.event),
-            label: 'Записи',
-          ),
+        destinations: [
+          for (final tab in visibleShellTabs(showPoints: showPoints))
+            NavigationDestination(
+              icon: Icon(tab.icon),
+              selectedIcon: Icon(tab.selectedIcon),
+              label: tab.label,
+            ),
         ],
       ),
     );
+  }
+
+  void _scheduleFallback(int branch) {
+    if (_pendingFallbackBranch == branch) return;
+    _pendingFallbackBranch = branch;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _pendingFallbackBranch = null;
+      widget.navigationShell.goBranch(branch);
+    });
   }
 }
 

@@ -13,11 +13,15 @@ class HomeHeader extends StatelessWidget {
     required this.profile,
     required this.brandTitle,
     required this.onLogout,
+    this.showBonus = true,
   });
 
   final ClientProfile profile;
   final String brandTitle;
   final VoidCallback onLogout;
+
+  /// When false the bonus chip under the client name is hidden entirely.
+  final bool showBonus;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +89,7 @@ class HomeHeader extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 5),
-                  _BonusChip(bonus: profile.bonus),
+                  if (showBonus) _BonusChip(bonus: profile.bonus),
                 ],
               ),
             ),

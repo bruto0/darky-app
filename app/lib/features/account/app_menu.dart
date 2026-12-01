@@ -6,9 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/providers.dart';
 import '../../core/config/app_config.dart';
 import '../../core/ui/theme.dart';
+import 'points_settings_dialog.dart';
 import 'theme_dialog.dart';
 
-enum AppMenuAction { theme, about }
+enum AppMenuAction { theme, points, about }
 
 /// The `⋮` menu that sits to the right of logout in the home header.
 class AppMenuButton extends ConsumerWidget {
@@ -40,6 +41,9 @@ class AppMenuButton extends ConsumerWidget {
           case AppMenuAction.theme:
             showThemeDialog(context);
             break;
+          case AppMenuAction.points:
+            showPointsSettingsDialog(context);
+            break;
           case AppMenuAction.about:
             showAboutAppDialog(context, config);
             break;
@@ -60,6 +64,30 @@ class AppMenuButton extends ConsumerWidget {
               Expanded(
                 child: Text(
                   'Тема оформления',
+                  style: text.bodyLarge?.copyWith(
+                    color: palette.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, size: 18, color: palette.muted),
+            ],
+          ),
+        ),
+        PopupMenuItem<AppMenuAction>(
+          value: AppMenuAction.points,
+          height: 54,
+          child: Row(
+            children: [
+              _MenuIcon(
+                icon: Icons.card_giftcard_rounded,
+                background: palette.violetSoft,
+                foreground: palette.violet,
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Text(
+                  'Баллы и товары',
                   style: text.bodyLarge?.copyWith(
                     color: palette.ink,
                     fontWeight: FontWeight.w700,

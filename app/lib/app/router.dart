@@ -5,6 +5,7 @@ import '../features/auth/auth_screen.dart';
 import '../features/bonuses/bonuses_screen.dart';
 import '../features/bookings/bookings_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/products/products_screen.dart';
 import '../features/purchases/purchases_screen.dart';
 import '../features/visits/visits_screen.dart';
 import 'providers.dart';
@@ -56,6 +57,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(
                   path: '/bonuses',
                   builder: (context, state) => const BonusesScreen(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/products',
+                  builder: (context, state) => const ProductsScreen(),
                 ),
               ],
             ),

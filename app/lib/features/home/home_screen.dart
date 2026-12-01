@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../core/data/data_providers.dart';
 import '../../core/models/account.dart';
 import '../../core/network/api_failure.dart';
+import '../../core/settings/app_settings.dart';
 import '../../core/ui/theme.dart';
 import '../account/account_card.dart';
 import '../account/freeze_sheet.dart';
@@ -44,6 +45,7 @@ class HomeScreen extends ConsumerWidget {
 
     final accounts = ref.watch(accountsProvider);
     final config = ref.watch(appConfigProvider);
+    final showPoints = ref.watch(appSettingsProvider).showPoints;
 
     return Scaffold(
       backgroundColor: palette.bg,
@@ -72,6 +74,7 @@ class HomeScreen extends ConsumerWidget {
                         child: HomeHeader(
                           profile: session.profile,
                           brandTitle: config.brand.windowTitle,
+                          showBonus: showPoints,
                           onLogout: () => _logout(context, ref),
                         ),
                       ),
