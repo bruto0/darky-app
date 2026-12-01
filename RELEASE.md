@@ -41,11 +41,11 @@ release собирается с debug-подписью (для локально�
 ## Проверка на HONOR (20.11.2026)
 
 - Устройство: **HONOR BVL-AN16**, Android 17.
-- Debug-сборка удалена (у неё другая подпись), Android release установлен через
-  wireless adb: `versionName=1.4.0`, `versionCode=18` (iOS-сборка 1.4.0+18
-  собирается отдельно).
-- iOS: отдельные IPA `Darky-1.4.0-18.ipa` и `Virage-1.4.0-18.ipa`;
-  bundle ID `ru.impulsecrm.darky` и `ru.impulsecrm.virage`.
+- Android release `1.4.0+18` собран; установка на HONOR не выполнена —
+  устройство было отключено. Последняя установленная версия — `1.2.4+16`.
+- iOS: конфигурация для отдельных IPA `Darky-1.4.0-18.ipa` и
+  `Virage-1.4.0-18.ipa`; bundle ID `ru.impulsecrm.darky` и
+  `ru.impulsecrm.virage`. Сами IPA собираются на Mac/Codemagic.
 - Для двух брендов собирать через `tools/build-brand.ps1` (Android) или
   `tools/ios-build-brand.sh` (iOS); см. [BRANDS.md](BRANDS.md).
 - Приложение запускается на экране нативного входа; телефон подставился
