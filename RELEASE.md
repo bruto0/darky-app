@@ -41,8 +41,8 @@ release собирается с debug-подписью (для локально�
 ## Проверка на HONOR (20.11.2026)
 
 - Устройство: **HONOR BVL-AN16**, Android 17.
-- Android release `1.4.0+18` собран; установка на HONOR не выполнена —
-  устройство было отключено. Последняя установленная версия — `1.2.4+16`.
+- Android release `1.4.0+18` установлен через wireless adb:
+  `versionName=1.4.0`, `versionCode=18`.
 - iOS: конфигурация для отдельных IPA `Darky-1.4.0-18.ipa` и
   `Virage-1.4.0-18.ipa`; bundle ID `ru.impulsecrm.darky` и
   `ru.impulsecrm.virage`. Сами IPA собираются на Mac/Codemagic.
