@@ -9,7 +9,7 @@
 
 Результат: `app/build/app/outputs/flutter-apk/app-darky-release.apk` и
 `app/build/app/outputs/flutter-apk/app-virage-release.apk` (universal APK,
-`ru.impulsecrm.darky` и `ru.impulsecrm.virage`, version `1.4.0+18`, targetSdk 35).
+`ru.impulsecrm.darky` и `ru.impulsecrm.virage`, version `1.4.1+19`, targetSdk 35).
 
 ## Подпись
 
@@ -41,10 +41,10 @@ release собирается с debug-подписью (для локально�
 ## Проверка на HONOR (20.11.2026)
 
 - Устройство: **HONOR BVL-AN16**, Android 17.
-- Android release `1.4.0+18` установлен через wireless adb:
-  `versionName=1.4.0`, `versionCode=18`.
-- iOS: конфигурация для отдельных IPA `Darky-1.4.0-18.ipa` и
-  `Virage-1.4.0-18.ipa`; bundle ID `ru.impulsecrm.darky` и
+- Android release `1.4.1+19` установлен через wireless adb:
+  `versionName=1.4.1`, `versionCode=19`.
+- iOS: конфигурация для отдельных IPA `Darky-1.4.1-19.ipa` и
+  `Virage-1.4.1-19.ipa`; bundle ID `ru.impulsecrm.darky` и
   `ru.impulsecrm.virage`. Сами IPA собираются на Mac/Codemagic.
 - Для двух брендов собирать через `tools/build-brand.ps1` (Android) или
   `tools/ios-build-brand.sh` (iOS); см. [BRANDS.md](BRANDS.md).

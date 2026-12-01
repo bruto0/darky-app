@@ -1,6 +1,7 @@
 import 'package:dance/app/shell.dart';
 import 'package:dance/app/shell_tabs.dart';
 import 'package:dance/core/settings/app_settings.dart';
+import 'package:dance/core/ui/theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -71,7 +72,10 @@ Future<_TestSettingsController> _pumpShell(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [appSettingsProvider.overrideWith(() => controller)],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        theme: AppTheme.light,
+        routerConfig: router,
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -79,19 +83,20 @@ Future<_TestSettingsController> _pumpShell(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('showPoints=true renders six destinations and bonuses selected', (
+  testWidgets('enabled points show a primary row and a points row', (
     tester,
   ) async {
     await _pumpShell(tester);
 
-    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(bar.destinations.length, 6);
-    expect(bar.selectedIndex, bonusesBranchIndex);
-    expect(find.text('page-$bonusesBranchIndex'), findsOneWidget);
+    expect(find.byKey(const ValueKey('bottom-tabs-primary')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bottom-tabs-points')), findsOneWidget);
+    expect(find.text('Баллы'), findsOneWidget);
     expect(find.text('Товары'), findsOneWidget);
+    expect(find.text('Записи'), findsOneWidget);
+    expect(find.text('page-$bonusesBranchIndex'), findsOneWidget);
   });
 
-  testWidgets('hiding the active bonuses branch falls back to purchases', (
+  testWidgets('hiding points removes the second row and leaves purchases', (
     tester,
   ) async {
     final settings = await _pumpShell(tester);
@@ -99,34 +104,23 @@ void main() {
     settings.setShowPoints(false);
     await tester.pumpAndSettle();
 
-    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(bar.destinations.length, 4);
-    expect(bar.selectedIndex, purchasesBranchIndex);
-    expect(find.text('page-$purchasesBranchIndex'), findsOneWidget);
+    expect(find.byKey(const ValueKey('bottom-tabs-primary')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bottom-tabs-points')), findsNothing);
     expect(find.text('Баллы'), findsNothing);
     expect(find.text('Товары'), findsNothing);
+    expect(find.text('Записи'), findsOneWidget);
+    expect(find.text('page-$purchasesBranchIndex'), findsOneWidget);
   });
 
-  testWidgets('bookings stays selected when bonuses/products are hidden', (
-    tester,
-  ) async {
+  testWidgets('bookings remains reachable from the primary row', (tester) async {
     final settings = await _pumpShell(tester);
-    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
 
     settings.setShowPoints(false);
     await tester.pumpAndSettle();
-
-    // Bookings was not the active branch here, so the shell stays on the
-    // branch reached by the fallback (purchases); tapping the last visible
-    // destination must land on bookings branch 5.
     await tester.tap(find.text('Записи'));
     await tester.pumpAndSettle();
 
-    final updatedBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(updatedBar.destinations.length, 4);
-    expect(updatedBar.selectedIndex, 3);
     expect(find.text('page-$bookingsBranchIndex'), findsOneWidget);
-    // Touch the variable so the initial read is not flagged as unused.
-    expect(bar.destinations.length, 6);
+    expect(find.byKey(const ValueKey('bottom-tabs-points')), findsNothing);
   });
 }

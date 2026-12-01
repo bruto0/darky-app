@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/settings/app_settings.dart';
 import '../core/ui/theme.dart';
+import 'app_bottom_bar.dart';
 import 'shell_tabs.dart';
 
 class AppShell extends ConsumerStatefulWidget {
@@ -30,43 +31,17 @@ class _AppShellState extends ConsumerState<AppShell> {
       _scheduleFallback(fallback);
     }
 
-    final selectedIndex = visibleTabIndexForBranch(
-      currentBranch,
-      showPoints: showPoints,
-    );
-    // While the post-frame fallback is pending the current branch has no
-    // visible destination; highlight the branch we are switching to so
-    // selectedIndex never falls outside the visible destinations.
-    final effectiveSelected = selectedIndex >= 0
-        ? selectedIndex
-        : visibleTabIndexForBranch(
-            fallback ?? purchasesBranchIndex,
-            showPoints: showPoints,
-          );
-
     return Scaffold(
       body: widget.navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: effectiveSelected < 0 ? 0 : effectiveSelected,
-        onDestinationSelected: (index) {
-          final branch = branchIndexForVisibleTab(
-            index,
-            showPoints: showPoints,
-          );
-          if (branch == null) return;
+      bottomNavigationBar: AppBottomBar(
+        showPoints: showPoints,
+        currentBranch: currentBranch,
+        onSelected: (branch) {
           widget.navigationShell.goBranch(
             branch,
             initialLocation: branch == currentBranch,
           );
         },
-        destinations: [
-          for (final tab in visibleShellTabs(showPoints: showPoints))
-            NavigationDestination(
-              icon: Icon(tab.icon),
-              selectedIcon: Icon(tab.selectedIcon),
-              label: tab.label,
-            ),
-        ],
       ),
     );
   }
