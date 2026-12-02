@@ -46,6 +46,7 @@ class HomeScreen extends ConsumerWidget {
     final accounts = ref.watch(accountsProvider);
     final config = ref.watch(appConfigProvider);
     final showPoints = ref.watch(appSettingsProvider).showPoints;
+    final liveBonus = ref.watch(bonusBalanceProvider).valueOrNull;
 
     return Scaffold(
       backgroundColor: palette.bg,
@@ -59,6 +60,7 @@ class HomeScreen extends ConsumerWidget {
                 backgroundColor: palette.surface,
                 onRefresh: () async {
                   ref.invalidate(accountsProvider);
+                  ref.invalidate(bonusesPageProvider(1));
                   try {
                     await ref.read(accountsProvider.future);
                   } catch (_) {
@@ -75,6 +77,7 @@ class HomeScreen extends ConsumerWidget {
                           profile: session.profile,
                           brandTitle: config.brand.windowTitle,
                           showBonus: showPoints,
+                          bonusBalance: liveBonus,
                           onLogout: () => _logout(context, ref),
                         ),
                       ),

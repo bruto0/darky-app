@@ -14,6 +14,7 @@ class HomeHeader extends StatelessWidget {
     required this.brandTitle,
     required this.onLogout,
     this.showBonus = true,
+    this.bonusBalance,
   });
 
   final ClientProfile profile;
@@ -22,6 +23,10 @@ class HomeHeader extends StatelessWidget {
 
   /// When false the bonus chip under the client name is hidden entirely.
   final bool showBonus;
+
+  /// Fresh balance from [ClientProfile.bonus] by default; the home screen
+  /// passes the live value loaded from the bonuses history.
+  final int? bonusBalance;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +94,8 @@ class HomeHeader extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 5),
-                  if (showBonus) _BonusChip(bonus: profile.bonus),
+                  if (showBonus)
+                    _BonusChip(bonus: bonusBalance ?? profile.bonus),
                 ],
               ),
             ),

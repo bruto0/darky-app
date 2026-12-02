@@ -58,6 +58,32 @@ final bonusesPageProvider =
   return ref.watch(widgetLkRepositoryProvider).bonuses(_session(ref), page);
 });
 
+/// Current bonus balance, derived from the newest history operation.
+///
+/// The profile saved at login contains a bonus snapshot and is never refreshed;
+/// after accruals/spendings it becomes stale. The latest `bonuses` row carries
+/// the running `clientBonus` balance, which is what the home header and the
+/// "Баллы" total card should show.
+final bonusBalanceProvider = FutureProvider.autoDispose<int>((ref) async {
+  final fallback =
+      ref.watch(sessionControllerProvider).valueOrNull?.profile.bonus ?? 0;
+  final page = await ref.watch(bonusesPageProvider(1).future);
+  Bonus? newest;
+  DateTime? newestDate;
+  for (final bonus in page.items) {
+    final created = bonus.createdAt;
+    if (created == null) {
+      newest ??= bonus;
+      continue;
+    }
+    if (newestDate == null || created.isAfter(newestDate)) {
+      newest = bonus;
+      newestDate = created;
+    }
+  }
+  return newest?.clientBonus ?? fallback;
+});
+
 final bookingsProvider =
     FutureProvider.autoDispose<List<Booking>>((ref) async {
   return ref.watch(widgetLkRepositoryProvider).bookings(_session(ref));

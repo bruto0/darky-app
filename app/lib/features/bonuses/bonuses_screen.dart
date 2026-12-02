@@ -71,6 +71,10 @@ class _BonusesScreenState extends ConsumerState<BonusesScreen> {
     final text = Theme.of(context).textTheme;
     final clock = ref.watch(branchClockProvider);
     final session = ref.watch(sessionControllerProvider).valueOrNull;
+    final liveBonus =
+        ref.watch(bonusBalanceProvider).valueOrNull ??
+        session?.profile.bonus ??
+        0;
 
     final pages = <AsyncValue<Paged<Bonus>>>[
       for (var page = 1; page <= _requestedPages; page++)
@@ -153,7 +157,7 @@ class _BonusesScreenState extends ConsumerState<BonusesScreen> {
                       ),
                       const SizedBox(height: 16),
                       _TotalBonusCard(
-                        value: session?.profile.bonus ?? 0,
+                        value: liveBonus,
                       ),
                     ],
                   ),

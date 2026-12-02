@@ -90,6 +90,7 @@ Future<void> _pumpHome(
   double textScale = 1,
   Future<List<Account>>? pendingAccounts,
   int bonus = 0,
+  int? liveBonus,
   Map<String, Object> storedPrefs = const {},
 }) async {
   tester.view.physicalSize = size;
@@ -115,6 +116,9 @@ Future<void> _pumpHome(
           accountsProvider.overrideWith(
             (ref) => pendingAccounts ?? Future<List<Account>>.value(accounts),
           ),
+        bonusBalanceProvider.overrideWith(
+          (ref) async => liveBonus ?? bonus,
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -181,6 +185,21 @@ void main() {
 
     expect(find.byKey(const ValueKey('home-bonus-chip')), findsOneWidget);
     expect(find.text('7'), findsOneWidget);
+  });
+
+  testWidgets('bonus chip uses the live balance, not the login snapshot', (
+    tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      accounts: [_profileAccount()],
+      bonus: 0,
+      liveBonus: 7,
+      storedPrefs: {'show_points': true},
+    );
+
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('0'), findsNothing);
   });
 
   testWidgets('home fits a 360 dp screen at 1.3 text scale', (tester) async {
