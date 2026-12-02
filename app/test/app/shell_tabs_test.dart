@@ -12,7 +12,7 @@ void main() {
         'Посещения',
         'Покупки',
         'Баллы',
-        'Товары',
+        'Товары за баллы',
         'Записи',
       ]);
       expect(tabs.map((tab) => tab.branchIndex), [0, 1, 2, 3, 4, 5]);
@@ -36,7 +36,7 @@ void main() {
         (tab) => tab.branchIndex == productsBranchIndex,
       );
 
-      expect(products.label, 'Товары');
+      expect(products.label, 'Товары за баллы');
       expect(products.icon, Icons.inventory_2_outlined);
       expect(products.selectedIcon, Icons.inventory_2);
       expect(

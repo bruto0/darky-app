@@ -11,8 +11,16 @@ import '../ui/theme_controller.dart';
 class AppSettings {
   const AppSettings({required this.showPoints, required this.pointsCategory});
 
-  /// Category used when the user leaves the field empty.
+  /// Fallback category for brands without a custom default.
   static const String defaultCategory = 'товары за баллы';
+
+  /// Darky uses a shorter catalog name.
+  static const String darkyDefaultCategory = 'за баллы';
+
+  /// Category used when the user leaves the category field empty.
+  static String defaultCategoryFor(AppBrand brand) {
+    return brand == AppBrand.darky ? darkyDefaultCategory : defaultCategory;
+  }
 
   final bool showPoints;
   final String pointsCategory;
@@ -53,7 +61,7 @@ class AppSettingsController extends Notifier<AppSettings> {
     return AppSettings(
       showPoints: prefs.getBool(showPointsKey) ?? brand == AppBrand.darky,
       pointsCategory: storedCategory == null || storedCategory.isEmpty
-          ? AppSettings.defaultCategory
+          ? AppSettings.defaultCategoryFor(brand)
           : storedCategory,
     );
   }
@@ -62,8 +70,11 @@ class AppSettingsController extends Notifier<AppSettings> {
     required bool showPoints,
     required String pointsCategory,
   }) async {
+    final brand = ref.read(appConfigProvider).brand;
     final trimmed = pointsCategory.trim();
-    final category = trimmed.isEmpty ? AppSettings.defaultCategory : trimmed;
+    final category = trimmed.isEmpty
+        ? AppSettings.defaultCategoryFor(brand)
+        : trimmed;
 
     state = AppSettings(showPoints: showPoints, pointsCategory: category);
 

@@ -61,9 +61,9 @@ void main() {
     expect(find.text('Товары'), findsOneWidget);
     expect(find.text('2 товара'), findsOneWidget);
     expect(find.text('Апельсин'), findsOneWidget);
-    expect(find.text('250 ₽'), findsOneWidget);
+    expect(find.text('250 ★'), findsOneWidget);
     expect(find.text('Яблоко'), findsOneWidget);
-    expect(find.text('300 ₽'), findsOneWidget);
+    expect(find.text('300 ★'), findsOneWidget);
     expectTopToBottom(tester, ['Апельсин', 'Яблоко']);
     expect(tester.takeException(), isNull);
   });

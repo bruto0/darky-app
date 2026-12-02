@@ -91,7 +91,7 @@ void main() {
     expect(find.byKey(const ValueKey('bottom-tabs-primary')), findsOneWidget);
     expect(find.byKey(const ValueKey('bottom-tabs-points')), findsOneWidget);
     expect(find.text('Баллы'), findsOneWidget);
-    expect(find.text('Товары'), findsOneWidget);
+    expect(find.text('Товары за баллы'), findsOneWidget);
     expect(find.text('Записи'), findsOneWidget);
     expect(find.text('page-$bonusesBranchIndex'), findsOneWidget);
   });
@@ -107,7 +107,7 @@ void main() {
     expect(find.byKey(const ValueKey('bottom-tabs-primary')), findsOneWidget);
     expect(find.byKey(const ValueKey('bottom-tabs-points')), findsNothing);
     expect(find.text('Баллы'), findsNothing);
-    expect(find.text('Товары'), findsNothing);
+    expect(find.text('Товары за баллы'), findsNothing);
     expect(find.text('Записи'), findsOneWidget);
     expect(find.text('page-$purchasesBranchIndex'), findsOneWidget);
   });

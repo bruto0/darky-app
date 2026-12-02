@@ -21,7 +21,7 @@ class AppConfig {
     branchId: 1,
     branchTimezoneOffsetMinutes: 420,
     defaultChromeMajor: 156,
-    appVersion: '1.4.1',
+    appVersion: '1.4.2',
   );
 
   /// Resolves the brand selected by `--dart-define=BRAND=...`.

@@ -166,9 +166,12 @@ void main() {
 
     expect(
       container.read(appSettingsProvider).pointsCategory,
-      AppSettings.defaultCategory,
+      AppSettings.darkyDefaultCategory,
     );
     final prefs = container.read(sharedPreferencesProvider);
-    expect(prefs.getString('points_category'), AppSettings.defaultCategory);
+    expect(
+      prefs.getString('points_category'),
+      AppSettings.darkyDefaultCategory,
+    );
   });
 }

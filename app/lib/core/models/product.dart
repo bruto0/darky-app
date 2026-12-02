@@ -36,11 +36,11 @@ class Product {
   /// Catalog section name (`section.name`), used to pick the “points” category.
   final String? sectionName;
 
-  /// Price for the row, e.g. `250 ₽`; `—` when [cost] is unknown.
+  /// Price for the row, e.g. `250 ★`; `—` when [cost] is unknown.
   String get priceLabel {
     final value = cost;
     if (value == null) return '—';
-    return '${NumberFormat('#,##0', 'ru_RU').format(value)} ₽';
+    return '${NumberFormat('#,##0', 'ru_RU').format(value)} ★';
   }
 
   static int? _int(Object? value) {

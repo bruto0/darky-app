@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/providers.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/ui/theme.dart';
 
@@ -54,6 +55,9 @@ class _PointsSettingsDialogState extends ConsumerState<PointsSettingsDialog> {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final text = Theme.of(context).textTheme;
+    final defaultCategory = AppSettings.defaultCategoryFor(
+      ref.watch(appConfigProvider).brand,
+    );
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
@@ -130,7 +134,7 @@ class _PointsSettingsDialogState extends ConsumerState<PointsSettingsDialog> {
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
                     labelText: 'Категория товаров за баллы',
-                    hintText: AppSettings.defaultCategory,
+                    hintText: defaultCategory,
                   ),
                 ),
               ],

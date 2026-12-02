@@ -53,7 +53,7 @@ const List<ShellTab> shellTabs = [
   ),
   ShellTab(
     branchIndex: productsBranchIndex,
-    label: 'Товары',
+    label: 'Товары за баллы',
     icon: Icons.inventory_2_outlined,
     selectedIcon: Icons.inventory_2,
   ),

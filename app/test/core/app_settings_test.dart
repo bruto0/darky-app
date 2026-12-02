@@ -43,7 +43,7 @@ void main() {
       container.read(appSettingsProvider),
       const AppSettings(
         showPoints: true,
-        pointsCategory: AppSettings.defaultCategory,
+        pointsCategory: AppSettings.darkyDefaultCategory,
       ),
     );
   });
@@ -72,7 +72,7 @@ void main() {
 
     expect(
       container.read(appSettingsProvider).pointsCategory,
-      AppSettings.defaultCategory,
+      AppSettings.darkyDefaultCategory,
     );
   });
 
@@ -106,9 +106,12 @@ void main() {
       container.read(appSettingsProvider),
       const AppSettings(
         showPoints: true,
-        pointsCategory: AppSettings.defaultCategory,
+        pointsCategory: AppSettings.darkyDefaultCategory,
       ),
     );
-    expect(prefs.getString('points_category'), AppSettings.defaultCategory);
+    expect(
+      prefs.getString('points_category'),
+      AppSettings.darkyDefaultCategory,
+    );
   });
 }

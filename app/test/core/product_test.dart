@@ -112,11 +112,11 @@ void main() {
     test('formats roubles and pads thousands', () {
       expect(
         const Product(id: '1', name: 'Товар', cost: 250).priceLabel,
-        '250 ₽',
+        '250 ★',
       );
       expect(
         const Product(id: '2', name: 'Товар', cost: 10350).priceLabel,
-        '10\u00A0350 ₽',
+        '10\u00A0350 ★',
       );
     });
 
