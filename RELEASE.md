@@ -43,6 +43,8 @@ release собирается с debug-подписью (для локально�
 - Устройство: **HONOR BVL-AN16**, Android 17.
 - Android release `1.4.3+21` установлен через wireless adb:
   `versionName=1.4.3`, `versionCode=21`.
+- APK автоматически загружаются в папки брендов на Яндекс Диске после
+  успешной сборки (`tools/build-brand.ps1`).
 - iOS: конфигурация для отдельных IPA `Darky-1.4.3-21.ipa` и
   `Virage-1.4.3-21.ipa`; bundle ID `ru.impulsecrm.darky` и
   `ru.impulsecrm.virage`. Сами IPA собираются на Mac/Codemagic.

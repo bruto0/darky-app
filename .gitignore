@@ -31,4 +31,5 @@ desktop.ini
 
 # Local experiments
 .dsh-*
+.yandex-disk-token
 tools/widget-client-report.*

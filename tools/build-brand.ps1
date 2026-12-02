@@ -59,3 +59,11 @@ if ($aab) {
 Write-Host "Brand: $flavor"
 Write-Host "APK:   $apkOut"
 if ($aabOut) { Write-Host "AAB:   $aabOut" }
+
+$uploadScript = Join-Path $PSScriptRoot 'upload-yandex-disk.ps1'
+if (Test-Path -LiteralPath $uploadScript) {
+    & $uploadScript -Brand $flavor -ApkPath $apkOut
+    if ($LASTEXITCODE -ne 0) {
+        throw "Yandex Disk upload failed with exit code $LASTEXITCODE"
+    }
+}

@@ -49,6 +49,23 @@ dist/virage/Virage-1.4.3-21.aab
 4. Положить иконки и adaptive icon в `src/<flavor>/res`.
 5. Добавить алиас в `tools/build-brand.ps1`.
 
+## Автозагрузка APK на Яндекс Диск
+
+После успешной сборки `tools/build-brand.ps1` автоматически:
+
+1. удаляет старые APK из папки бренда;
+2. загружает новый APK;
+3. проверяет MD5 загруженного файла.
+
+Папки:
+
+- Darky — `disk:/darky app` — <https://yadi.sk/d/NC--D_rVet12WQ>
+- Virage — `disk:/virage app` — <https://yadi.sk/d/9e6NXZGCrLPHAg>
+
+Токен не хранится в репозитории. Скрипт читает его из `YANDEX_DISK_TOKEN`
+или из `%USERPROFILE%\.darky\yandex-disk-token`. AAB на Яндекс Диск не
+загружается.
+
 ## iOS
 
 Для iOS каждый бренд собирается отдельным IPA через
