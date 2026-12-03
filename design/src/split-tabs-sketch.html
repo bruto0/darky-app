@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D'arky — абонементы и расписание отдельными вкладками</title>
+<style>
+  @font-face {
+    font-family: 'Manrope';
+    src: url('../../app/assets/fonts/Manrope-VariableFont_wght.ttf') format('truetype');
+    font-weight: 200 800;
+    font-display: block;
+  }
+  :root {
+    --board-w: 2340px;
+    --board-h: 1080px;
+    --phone-scale: 1;
+    --bg: #f4f0f5;
+    --paper: #fffdfd;
+    --ink: #1c1822;
+    --ink2: #615968;
+    --muted: #938a99;
+    --line: #e9e1eb;
+    --pink: #c27ba0;
+    --pink-deep: #9e5b7e;
+    --pink-soft: #f7e6ee;
+    --violet: #6c5ce7;
+    --violet-soft: #efeaFF;
+    --yellow: #f2c94c;
+    --green: #4d9179;
+    --red: #d8424f;
+    --board: #0e0d12;
+    --board2: #17151d;
+    --board-ink: #f2eef5;
+    --board-muted: #9b94a5;
+    --board-line: #2a2433;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--board); }
+  body {
+    width: var(--board-w);
+    height: var(--board-h);
+    overflow: hidden;
+    color: var(--board-ink);
+    font-family: 'Manrope', 'Segoe UI', sans-serif;
+  }
+  .board {
+    width: var(--board-w);
+    height: var(--board-h);
+    padding: 30px 38px 24px;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(900px 420px at 8% 0%, rgba(194,123,160,.13), transparent 70%),
+      radial-gradient(900px 420px at 92% 100%, rgba(108,92,231,.12), transparent 70%),
+      var(--board);
+  }
+  .board-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 78px;
+  }
+  .eyebrow {
+    color: var(--pink);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .board h1 {
+    margin: 5px 0 0;
+    font-size: 30px;
+    line-height: 1.08;
+    letter-spacing: -.5px;
+    font-weight: 800;
+  }
+  .board-sub {
+    margin: 6px 0 0;
+    color: var(--board-muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .board-meta {
+    text-align: right;
+    color: var(--board-muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .board-meta b { color: var(--board-ink); font-weight: 800; }
+  .stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 8px 0 4px;
+  }
+  .side {
+    width: 235px;
+    flex: 0 0 235px;
+    border: 1px solid var(--board-line);
+    background: rgba(255,255,255,.035);
+    border-radius: 18px;
+    padding: 15px 15px 14px;
+  }
+  .side .num {
+    width: 25px; height: 25px;
+    border-radius: 8px;
+    background: var(--pink);
+    color: #1a1117;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 800;
+    margin-bottom: 9px;
+  }
+  .side h3 { margin: 0 0 6px; font-size: 14px; line-height: 1.25; }
+  .side p { margin: 0; color: var(--board-muted); font-size: 11.5px; line-height: 1.5; }
+  .side p + p { margin-top: 7px; }
+  .side .micro {
+    display: block;
+    margin-top: 10px;
+    color: #c9c2d2;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .center-note {
+    width: 100px;
+    flex: 0 0 100px;
+    text-align: center;
+    color: var(--board-muted);
+    font-size: 10px;
+    line-height: 1.4;
+  }
+  .arrow {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    margin: 0 auto 8px;
+    border: 1px solid var(--board-line);
+    color: var(--pink);
+    display: grid; place-items: center;
+    font-size: 18px;
+  }
+  .phone-wrap {
+    width: calc(390px * var(--phone-scale));
+    height: calc(844px * var(--phone-scale));
+    flex: 0 0 auto;
+    position: relative;
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    transform: scale(var(--phone-scale));
+    transform-origin: top left;
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 28px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #37313f;
+    box-shadow: 0 20px 50px rgba(0,0,0,.38);
+    display: flex;
+    flex-direction: column;
+  }
+  .statusbar {
+    height: 25px;
+    flex: 0 0 25px;
+    padding: 7px 17px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ink);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .02em;
+  }
+  .statusbar .icons { letter-spacing: 1.5px; font-size: 8px; }
+  .body { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .page-pad { padding: 0 16px; }
+
+  /* ---------- subscriptions tab ---------- */
+  .brandline { display: flex; align-items: center; gap: 7px; padding: 2px 16px 10px; }
+  .brandmark {
+    width: 24px; height: 24px; border-radius: 8px;
+    background: var(--ink); color: #fff;
+    display: grid; place-items: center;
+    font-size: 10px; font-weight: 800;
+  }
+  .brandline b { font-size: 14px; letter-spacing: -.2px; }
+  .brandline span { color: var(--muted); font-size: 9px; }
+  .menu-dots { margin-left: auto; color: var(--ink2); font-size: 16px; letter-spacing: 1px; }
+  .who { display: flex; align-items: flex-start; gap: 9px; padding: 0 16px 13px; }
+  .avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: linear-gradient(145deg, #8ea7ff, #c27ba0 70%);
+    color: #fff; display: grid; place-items: center;
+    font-size: 12px; font-weight: 800; flex: 0 0 42px;
+  }
+  .who-main { flex: 1; min-width: 0; padding-top: 1px; }
+  .who-name { font-size: 18px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
+  .who-sub { display: flex; gap: 5px; align-items: center; margin-top: 4px; }
+  .bonus {
+    background: var(--pink-soft); color: var(--pink-deep);
+    border-radius: 5px; padding: 2px 5px;
+    font-size: 9.5px; font-weight: 800;
+  }
+  .label { color: var(--muted); font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .section-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    padding: 0 16px 8px;
+  }
+  .section-head h2 { margin: 0; font-size: 20px; line-height: 1.15; letter-spacing: -.03em; }
+  .section-head .hint { color: var(--muted); font-size: 10px; font-weight: 600; }
+  .account {
+    margin: 0 16px 10px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 4px 12px rgba(36,24,42,.035);
+  }
+  .acct-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .acct-title { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+  .active {
+    color: var(--green); background: rgba(77,145,121,.1);
+    border-radius: 5px; padding: 3px 5px;
+    font-size: 8px; font-weight: 800; letter-spacing: .05em;
+  }
+  .packets { display: flex; gap: 6px; margin-top: 11px; }
+  .packet {
+    flex: 1; min-width: 0; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 9px;
+    padding: 6px 7px;
+  }
+  .packet b { display: block; font-size: 16px; line-height: 1.05; letter-spacing: -.03em; }
+  .packet span { display: block; margin-top: 2px; color: var(--muted); font-size: 8.5px; line-height: 1.25; }
+  .valid { margin-top: 9px; color: var(--muted); font-size: 9.5px; font-weight: 600; }
+  .freeze {
+    margin-top: 10px; width: 100%;
+    border: 0; border-radius: 10px;
+    background: var(--ink); color: #fff;
+    padding: 8px 10px; font-size: 11px; font-weight: 800;
+    font-family: inherit;
+  }
+  .standard .std-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px; }
+  .standard .std-row b { font-size: 20px; letter-spacing: -.04em; }
+  .standard .std-row span { color: var(--muted); font-size: 9.5px; }
+  .std-note { color: var(--muted); font-size: 9.5px; line-height: 1.35; margin-top: 7px; }
+  .tabbar {
+    flex: 0 0 auto;
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    padding-bottom: 3px;
+  }
+  .tabrow { display: flex; }
+  .tab {
+    flex: 1; min-width: 0;
+    text-align: center;
+    color: var(--muted);
+    padding: 6px 2px 5px;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .tab .ico { display: block; font-size: 16px; line-height: 1; margin-bottom: 3px; font-weight: 400; }
+  .tab.active { color: var(--pink-deep); }
+  .tab.active .ico { color: var(--pink-deep); font-weight: 800; }
+  .secondary {
+    border-top: 1px solid var(--line);
+    background: #fffafb;
+  }
+  .secondary .tab { padding-top: 5px; padding-bottom: 5px; font-size: 9.5px; }
+  .secondary .tab .ico { font-size: 14px; }
+
+  /* ---------- schedule tab ---------- */
+  .page-head { padding: 3px 16px 10px; }
+  .page-head .eyebrow { color: var(--pink-deep); font-size: 9.5px; letter-spacing: .12em; }
+  .page-head h1 { margin: 3px 0 0; font-size: 27px; line-height: 1.1; letter-spacing: -.04em; }
+  .page-head .date { margin-top: 4px; color: var(--ink2); font-size: 11.5px; font-weight: 600; }
+  .filters { display: flex; gap: 7px; padding: 0 16px 9px; }
+  .filter {
+    flex: 1; background: var(--paper); border: 1px solid var(--line);
+    border-radius: 10px; padding: 7px 8px;
+    color: var(--ink2); font-size: 9.5px; font-weight: 700;
+  }
+  .filter span { color: var(--muted); font-weight: 600; }
+  .week {
+    display: flex; align-items: stretch;
+    margin: 0 16px 11px;
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 11px; overflow: hidden;
+  }
+  .day {
+    flex: 1; text-align: center; padding: 6px 1px 5px;
+    border-right: 1px solid var(--line);
+  }
+  .day:last-child { border-right: 0; }
+  .day span { display: block; color: var(--muted); font-size: 7.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+  .day b { display: block; margin-top: 2px; font-size: 13px; line-height: 1; letter-spacing: -.03em; }
+  .day.active { background: var(--pink-soft); color: var(--pink-deep); }
+  .day.active span { color: var(--pink-deep); }
+  .day.active b { color: var(--pink-deep); }
+  .day-head { padding: 0 16px 6px; display: flex; align-items: center; justify-content: space-between; }
+  .day-head h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+  .day-head span { color: var(--muted); font-size: 9.5px; }
+  .lesson {
+    margin: 0 16px 7px;
+    display: flex; gap: 9px;
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 13px; padding: 9px 10px 9px 8px;
+    box-shadow: 0 3px 8px rgba(36,24,42,.03);
+  }
+  .rail { width: 3px; flex: 0 0 3px; border-radius: 3px; background: var(--pink); margin: 1px 0; }
+  .lesson-time { width: 38px; flex: 0 0 38px; padding-top: 1px; }
+  .lesson-time b { display: block; font-size: 13px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .lesson-time span { display: block; margin-top: 2px; color: var(--muted); font-size: 8.5px; }
+  .lesson-main { flex: 1; min-width: 0; }
+  .lesson-title { display: flex; gap: 4px; align-items: flex-start; }
+  .lesson-title h3 { flex: 1; margin: 0; font-size: 13px; line-height: 1.2; letter-spacing: -.01em; }
+  .sticker { border-radius: 5px; padding: 2px 4px; font-size: 7.5px; font-weight: 800; letter-spacing: .03em; white-space: nowrap; }
+  .sticker.pink { background: var(--pink-soft); color: var(--pink-deep); }
+  .sticker.yellow { background: #fff1ae; color: #7f6511; }
+  .lesson-meta { margin-top: 4px; color: var(--ink2); font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lesson-hall { margin-top: 4px; color: var(--muted); font-size: 9px; }
+  .week-hint { margin: 1px 16px 0; color: var(--muted); font-size: 8.5px; text-align: right; }
+
+  .board-foot {
+    min-height: 30px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 20px;
+    color: var(--board-muted);
+    font-size: 10.5px;
+    line-height: 1.3;
+    border-top: 1px solid var(--board-line);
+    padding-top: 10px;
+  }
+  .board-foot b { color: var(--board-ink); }
+  .legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 3px; background: var(--pink); display: inline-block; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 9.5h18"/><path d="M16 14.5h2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.5-3.6 2.7-5.5 5.5-5.5s5 1.9 5.5 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17 14.7c2 .5 3.2 2.3 3.5 5.3"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.6l2.62 5.31 5.86.85-4.24 4.13 1 5.84L12 16.98l-5.24 2.75 1-5.84-4.24-4.13 5.86-.85z"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+</svg>
+
+<div class="board">
+  <header class="board-head">
+    <div>
+      <div class="eyebrow">D'arky · эскиз изменения</div>
+      <h1>Абонементы и расписание — две вкладки</h1>
+      <p class="board-sub">Профиль и абонементы остаются на главной. Расписание выносится во вторую вкладку — сразу после «Абонемента».</p>
+    </div>
+    <div class="board-meta">
+      <b><span id="meta-size">2340 × 1080</span></b><br>
+      типографика приложения: 27 / 20 / 15 / 13 / 11.5 / 9.5
+    </div>
+  </header>
+
+  <div class="stage">
+    <aside class="side">
+      <div class="num">1</div>
+      <h3>Абонемент</h3>
+      <p>Только профиль, бонусный чип и карточки абонементов. Расписания ниже больше нет.</p>
+      <span class="micro">первая вкладка</span>
+    </aside>
+
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⌁ ▰</span></div>
+        <div class="body">
+          <div class="brandline">
+            <div class="brandmark">D</div>
+            <div><b>D'arky</b><br><span>Личный кабинет</span></div>
+            <div class="menu-dots">⋮</div>
+          </div>
+          <div class="who">
+            <div class="avatar">КР</div>
+            <div class="who-main">
+              <div class="who-name">Кирилл Родионов</div>
+              <div class="who-sub"><span class="bonus">★ 100</span><span class="label">бонусы</span></div>
+            </div>
+            <div style="color:var(--muted);font-size:15px;">↪</div>
+          </div>
+          <div class="section-head">
+            <div><div class="label">Абонемент</div><h2>Мои абонементы</h2></div>
+            <div class="hint">2 активных</div>
+          </div>
+          <div class="account">
+            <div class="acct-top"><div class="acct-title">Абонемент профи</div><span class="active">АКТИВЕН</span></div>
+            <div class="packets">
+              <div class="packet"><b>15 / 24</b><span>занятий</span></div>
+              <div class="packet"><b>21 / 21</b><span>дней заморозки</span></div>
+              <div class="packet"><b>98 / 100</b><span>самоподготовка</span></div>
+            </div>
+            <div class="valid">Действует до 7 февраля 2027</div>
+            <button class="freeze">Заморозить</button>
+          </div>
+          <div class="account standard">
+            <div class="acct-top"><div class="acct-title">Абонемент стандарт</div><span class="active">АКТИВЕН</span></div>
+            <div class="std-row"><b>3 / 5</b><span>индивидуальных занятий</span></div>
+            <div class="std-note">Действует до 2 декабря 2026<br>Заморозка не предусмотрена тарифом</div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tabrow">
+            <div class="tab active"><span class="ico">▣</span>Абонемент</div>
+            <div class="tab"><span class="ico">▦</span>Расписание</div>
+            <div class="tab"><span class="ico">◌</span>Посещения</div>
+            <div class="tab"><span class="ico">▱</span>Покупки</div>
+            <div class="tab"><span class="ico">▤</span>Записи</div>
+          </div>
+          <div class="tabrow secondary">
+            <div class="tab"><span class="ico">☆</span>Баллы</div>
+            <div class="tab"><span class="ico">✧</span>Товары за баллы</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="center-note">
+      <div class="arrow">→</div>
+      расписание<br>отдельно
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⌁ ▰</span></div>
+        <div class="body">
+          <div class="page-head">
+            <div class="eyebrow">Расписание</div>
+            <h1>Расписание</h1>
+            <div class="date">Сегодня, 3 декабря</div>
+          </div>
+          <div class="filters">
+            <div class="filter">Зал: <span>Все</span></div>
+            <div class="filter">Преподаватель: <span>Все</span></div>
+          </div>
+          <div class="week">
+            <div class="day"><span>пн</span><b>1</b></div>
+            <div class="day active"><span>вт</span><b>2</b></div>
+            <div class="day"><span>ср</span><b>3</b></div>
+            <div class="day"><span>чт</span><b>4</b></div>
+            <div class="day"><span>пт</span><b>5</b></div>
+            <div class="day"><span>сб</span><b>6</b></div>
+            <div class="day"><span>вс</span><b>7</b></div>
+          </div>
+          <div class="day-head"><h2>Сегодня</h2><span>3 занятия</span></div>
+          <div class="lesson">
+            <div class="rail"></div>
+            <div class="lesson-time"><b>19:00</b><span>60 мин</span></div>
+            <div class="lesson-main">
+              <div class="lesson-title"><h3>Бачата · База 2.0</h3><span class="sticker pink">ГРУППА</span></div>
+              <div class="lesson-meta">Наталья Губина · Александр Вечканов</div>
+              <div class="lesson-hall">Малый зал</div>
+            </div>
+          </div>
+          <div class="lesson">
+            <div class="rail" style="background:var(--violet)"></div>
+            <div class="lesson-time"><b>20:00</b><span>60 мин</span></div>
+            <div class="lesson-main">
+              <div class="lesson-title"><h3>Бачата · Intermediate+</h3><span class="sticker pink">ГРУППА</span></div>
+              <div class="lesson-meta">Диего Кальдерон · Наталья Губина</div>
+              <div class="lesson-hall">Большой зал</div>
+            </div>
+          </div>
+          <div class="lesson">
+            <div class="rail" style="background:var(--yellow)"></div>
+            <div class="lesson-time"><b>21:00</b><span>60 мин</span></div>
+            <div class="lesson-main">
+              <div class="lesson-title"><h3>Аренда зала · Иванов</h3><span class="sticker yellow">АРЕНДА</span></div>
+              <div class="lesson-meta">Иван Иванов</div>
+              <div class="lesson-hall">Малый зал</div>
+            </div>
+          </div>
+          <div class="week-hint">Весь день — в общем скролле</div>
+        </div>
+        <div class="tabbar">
+          <div class="tabrow">
+            <div class="tab"><span class="ico">▣</span>Абонемент</div>
+            <div class="tab active"><span class="ico">▦</span>Расписание</div>
+            <div class="tab"><span class="ico">◌</span>Посещения</div>
+            <div class="tab"><span class="ico">▱</span>Покупки</div>
+            <div class="tab"><span class="ico">▤</span>Записи</div>
+          </div>
+          <div class="tabrow secondary">
+            <div class="tab"><span class="ico">☆</span>Баллы</div>
+            <div class="tab"><span class="ico">✧</span>Товары за баллы</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="num">2</div>
+      <h3>Расписание</h3>
+      <p>Отдельная страница расписания: фильтры, неделя и карточки занятий. Не дублирует профиль.</p>
+      <span class="micro">вторая вкладка</span>
+    </aside>
+  </div>
+
+  <footer class="board-foot">
+    <div class="legend">
+      <span><i class="dot"></i>основная строка: 5 вкладок</span>
+      <span>Баллы и Товары за баллы — вторая строка</span>
+      <span><b>Порядок:</b> Абонемент → Расписание → Посещения → Покупки → Записи</span>
+    </div>
+    <span>D'arky · UI-эскиз · шрифты без изменения пропорций</span>
+  </footer>
+</div>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const width = Number(params.get('w') || 2340);
+  const height = Number(params.get('h') || 1080);
+  const scale = Number(params.get('s') || 1);
+  const root = document.documentElement.style;
+  root.setProperty('--board-w', width + 'px');
+  root.setProperty('--board-h', height + 'px');
+  root.setProperty('--phone-scale', String(scale));
+  document.getElementById('meta-size').textContent = width + ' × ' + height;
+</script>
+</body>
+</html>
