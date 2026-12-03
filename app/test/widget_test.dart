@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('shell shows four tabs and native home', (tester) async {
+  testWidgets('shell shows five primary tabs and native home', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final config = AppConfig.defaults;
@@ -58,7 +58,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Абонемент'), findsWidgets);
+    expect(find.text('Абонементы'), findsWidgets);
+    expect(find.text('Расписание'), findsWidgets);
     expect(find.text('Посещения'), findsWidgets);
     expect(find.text('Покупки'), findsWidgets);
     expect(find.text('Записи'), findsWidgets);

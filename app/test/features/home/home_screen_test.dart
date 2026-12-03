@@ -155,7 +155,7 @@ void main() {
     expect(find.byTooltip('Показать QR-код'), findsNothing);
     expect(find.byTooltip('Выйти'), findsOneWidget);
     expect(find.byTooltip('Ещё'), findsOneWidget);
-    expect(find.text('Расписание'), findsOneWidget);
+    expect(find.text('Расписание'), findsNothing);
   });
 
   testWidgets('bonus chip is hidden when points display is disabled', (

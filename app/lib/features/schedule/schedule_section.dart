@@ -12,18 +12,17 @@ import 'schedule_filters.dart';
 import 'schedule_format.dart';
 import 'schedule_providers.dart';
 
-/// Schedule block of the "Абонемент" screen.
+/// Schedule body of the "Расписание" tab.
 ///
-/// The widget builds **slivers** and must be inserted directly into the home
-/// `CustomScrollView.slivers` (or another sliver list). It must not be wrapped
-/// in a box widget, `SingleChildScrollView` or a nested `ListView`: the day
-/// list is a `SliverList` and grows to its full height inside the parent
-/// scroll.
+/// The widget builds **slivers** and must be inserted directly into the
+/// schedule `CustomScrollView.slivers`. It must not be wrapped in a box widget,
+/// `SingleChildScrollView` or a nested `ListView`: the day list is a
+/// `SliverList` and grows to its full height inside the parent scroll.
 class ScheduleSection extends ConsumerStatefulWidget {
   const ScheduleSection({super.key, this.bottomPadding = 24});
 
-  /// Bottom padding of the list/empty/error slivers. The parent may increase
-  /// it to reserve room for the floating navigation or the refresh FAB.
+  /// Bottom padding of the list/empty/error slivers. The schedule screen
+  /// owns the pull-to-refresh wrapper.
   final double bottomPadding;
 
   @override

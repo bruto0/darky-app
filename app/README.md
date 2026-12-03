@@ -34,7 +34,7 @@ flutter run -d emulator-5554
 
 ```powershell
 flutter analyze
-flutter test      # 242 tests
+flutter test      # 236 tests
 flutter build apk --debug --flavor darky
 ```
 
@@ -46,13 +46,13 @@ APK: `app/build/app/outputs/flutter-apk/app-debug.apk`.
 
 - **2 темы** — Светлая и Тёмная «Графит»;
   `ThemeController` + `shared_preferences`; переключение сохраняется.
-- **4/6 табов** — Абонемент, Посещения, Покупки, Баллы, Товары за баллы, Записи; «Баллы» и «Товары за баллы» скрываются настройкой показа баллов.
+- **5 основных табов + 2 строки:** Абонементы, Расписание, Посещения, Покупки, Записи; «Баллы» и «Товары за баллы» — вторая строка, скрывается настройкой.
 - **Абонемент/профиль** — `widget_client_lk/accounts`, карточки «Профи»/«Стандарт»,
   счётчики пакетов, срок, per-account заморозка, выход, меню `⋮`,
-  диалог четырёх тем. Расписание встроено в тот же `CustomScrollView`.
+  диалог четырёх тем. Расписание — отдельная вкладка.
 - **Расписание** — `widget_client_mobile/schedule` + `stickers`/`changes`, день/неделя,
-  фильтры зал/преподаватель, privacy для чужих индив/аренды, FAB обновления
-  с drag/clamp и сохранением позиции.
+  фильтры зал/преподаватель, privacy для чужих индив/аренды, pull-to-refresh
+  (без FAB).
 - **Посещения** — `widget_client_lk/visits`, сортировка `visit_date desc`,
   пагинация 20, дедупликация, pull-to-refresh.
 - **Покупки** — `widget_client_lk/deposits`, `type [11,12,13]`, группировка

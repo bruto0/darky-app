@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Stable branch indices of the shell router (see `router.dart`).
 const int homeBranchIndex = 0;
-const int visitsBranchIndex = 1;
-const int purchasesBranchIndex = 2;
-const int bonusesBranchIndex = 3;
-const int productsBranchIndex = 4;
-const int bookingsBranchIndex = 5;
+const int scheduleBranchIndex = 1;
+const int visitsBranchIndex = 2;
+const int purchasesBranchIndex = 3;
+const int bonusesBranchIndex = 4;
+const int productsBranchIndex = 5;
+const int bookingsBranchIndex = 6;
 
 /// One bottom-navigation tab, addressed by its [branchIndex] in the
 /// [StatefulShellRoute] built by `router.dart`.
@@ -24,14 +25,20 @@ class ShellTab {
   final IconData selectedIcon;
 }
 
-/// All tabs in branch order: home, visits, purchases, bonuses, products,
-/// bookings. The bottom bar shows a filtered view of this list.
+/// All tabs in branch order: home, schedule, visits, purchases, bonuses,
+/// products, bookings. The bottom bar shows a filtered view of this list.
 const List<ShellTab> shellTabs = [
   ShellTab(
     branchIndex: homeBranchIndex,
-    label: 'Абонемент',
+    label: 'Абонементы',
     icon: Icons.account_balance_wallet_outlined,
     selectedIcon: Icons.account_balance_wallet,
+  ),
+  ShellTab(
+    branchIndex: scheduleBranchIndex,
+    label: 'Расписание',
+    icon: Icons.calendar_month_outlined,
+    selectedIcon: Icons.calendar_month,
   ),
   ShellTab(
     branchIndex: visitsBranchIndex,
@@ -67,8 +74,8 @@ const List<ShellTab> shellTabs = [
 
 /// Tabs shown in the bottom bar for the current settings.
 ///
-/// With [showPoints] the bar shows all six tabs; without it the bonuses
-/// (branch 3) and products (branch 4) tabs are hidden.
+/// With [showPoints] the bar shows all seven tabs; without it the bonuses
+/// (branch 4) and products (branch 5) tabs are hidden.
 List<ShellTab> visibleShellTabs({required bool showPoints}) {
   if (showPoints) return shellTabs;
   return [

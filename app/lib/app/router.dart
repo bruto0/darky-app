@@ -7,6 +7,7 @@ import '../features/bookings/bookings_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/products/products_screen.dart';
 import '../features/purchases/purchases_screen.dart';
+import '../features/schedule/schedule_screen.dart';
 import '../features/visits/visits_screen.dart';
 import 'providers.dart';
 import 'shell.dart';
@@ -33,6 +34,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(
                   path: '/home',
                   builder: (context, state) => const HomeScreen(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/schedule',
+                  builder: (context, state) => const ScheduleScreen(),
                 ),
               ],
             ),

@@ -10,13 +10,10 @@ import '../../core/ui/theme.dart';
 import '../account/account_card.dart';
 import '../account/freeze_sheet.dart';
 import '../account/logout_sheet.dart';
-import '../schedule/schedule_fab.dart';
-import '../schedule/schedule_section.dart';
 import 'home_header.dart';
 
 /// Account/profile home. The whole page is one [CustomScrollView] owned by
-/// Home; the schedule section (implemented in `features/schedule`) contributes
-/// slivers to the same scroll view and never needs a nested scrollable.
+/// Home. The schedule lives on its own tab and is no longer part of this page.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -52,45 +49,37 @@ class HomeScreen extends ConsumerWidget {
       backgroundColor: palette.bg,
       body: SafeArea(
         bottom: false,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: RefreshIndicator(
-                color: palette.pink,
-                backgroundColor: palette.surface,
-                onRefresh: () async {
-                  ref.invalidate(accountsProvider);
-                  ref.invalidate(bonusesPageProvider(1));
-                  try {
-                    await ref.read(accountsProvider.future);
-                  } catch (_) {
-                    // The error state below already explains the failure.
-                  }
-                },
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-                      sliver: SliverToBoxAdapter(
-                        child: HomeHeader(
-                          profile: session.profile,
-                          brandTitle: config.brand.windowTitle,
-                          showBonus: showPoints,
-                          bonusBalance: liveBonus,
-                          onLogout: () => _logout(context, ref),
-                        ),
-                      ),
-                    ),
-                    ..._accountSlivers(context, ref, accounts),
-                    const ScheduleSection(bottomPadding: 96),
-                    const SliverToBoxAdapter(child: SizedBox(height: 28)),
-                  ],
+        child: RefreshIndicator(
+          color: palette.pink,
+          backgroundColor: palette.surface,
+          onRefresh: () async {
+            ref.invalidate(accountsProvider);
+            ref.invalidate(bonusesPageProvider(1));
+            try {
+              await ref.read(accountsProvider.future);
+            } catch (_) {
+              // The error state below already explains the failure.
+            }
+          },
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                sliver: SliverToBoxAdapter(
+                  child: HomeHeader(
+                    profile: session.profile,
+                    brandTitle: config.brand.windowTitle,
+                    showBonus: showPoints,
+                    bonusBalance: liveBonus,
+                    onLogout: () => _logout(context, ref),
+                  ),
                 ),
               ),
-            ),
-            const Positioned.fill(child: ScheduleFab()),
-          ],
+              ..._accountSlivers(context, ref, accounts),
+              const SliverToBoxAdapter(child: SizedBox(height: 28)),
+            ],
+          ),
         ),
       ),
     );

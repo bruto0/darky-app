@@ -6,9 +6,10 @@ import 'shell_tabs.dart';
 /// Bottom navigation with a stable primary row and an optional second row
 /// for the points-only tabs.
 ///
-/// The primary row contains Абонемент, Посещения, Покупки and Записи. When
-/// points are enabled, a second row with Баллы and Товары is rendered below
-/// it; when points are disabled, that row is removed completely.
+/// The primary row contains Абонементы, Расписание, Посещения, Покупки and
+/// Записи. When points are enabled, a second row with Баллы and Товары за
+/// баллы is rendered below it; when points are disabled, that row is removed
+/// completely.
 class AppBottomBar extends StatelessWidget {
   const AppBottomBar({
     super.key,

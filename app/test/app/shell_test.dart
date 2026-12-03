@@ -33,6 +33,7 @@ class _TestSettingsController extends AppSettingsController {
 
 const _paths = [
   '/home',
+  '/schedule',
   '/visits',
   '/purchases',
   '/bonuses',

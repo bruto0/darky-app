@@ -4,30 +4,45 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('visibleShellTabs', () {
-    test('showPoints=true shows all six tabs in branch order', () {
+    test('showPoints=true shows all seven tabs in branch order', () {
       final tabs = visibleShellTabs(showPoints: true);
 
       expect(tabs.map((tab) => tab.label), [
-        'Абонемент',
+        'Абонементы',
+        'Расписание',
         'Посещения',
         'Покупки',
         'Баллы',
         'Товары за баллы',
         'Записи',
       ]);
-      expect(tabs.map((tab) => tab.branchIndex), [0, 1, 2, 3, 4, 5]);
+      expect(tabs.map((tab) => tab.branchIndex), [0, 1, 2, 3, 4, 5, 6]);
     });
 
     test('showPoints=false hides bonuses and products', () {
       final tabs = visibleShellTabs(showPoints: false);
 
       expect(tabs.map((tab) => tab.label), [
-        'Абонемент',
+        'Абонементы',
+        'Расписание',
         'Посещения',
         'Покупки',
         'Записи',
       ]);
-      expect(tabs.map((tab) => tab.branchIndex), [0, 1, 2, 5]);
+      expect(tabs.map((tab) => tab.branchIndex), [0, 1, 2, 3, 6]);
+    });
+
+    test('schedule sits immediately after subscriptions', () {
+      final tabs = visibleShellTabs(showPoints: true);
+      final schedule = tabs.singleWhere(
+        (tab) => tab.branchIndex == scheduleBranchIndex,
+      );
+      final home = tabs.singleWhere(
+        (tab) => tab.branchIndex == homeBranchIndex,
+      );
+
+      expect(tabs.indexOf(schedule), tabs.indexOf(home) + 1);
+      expect(schedule.label, 'Расписание');
     });
 
     test('products destination sits right before bookings', () {
@@ -59,18 +74,19 @@ void main() {
 
   group('visibleTabIndexForBranch', () {
     test('showPoints=true maps branch to itself', () {
-      for (var branch = 0; branch <= 5; branch++) {
+      for (var branch = 0; branch <= 6; branch++) {
         expect(visibleTabIndexForBranch(branch, showPoints: true), branch);
       }
     });
 
-    test('showPoints=false maps bookings branch 5 to visible index 3', () {
+    test('showPoints=false maps bookings branch 6 to visible index 4', () {
       expect(visibleTabIndexForBranch(0, showPoints: false), 0);
       expect(visibleTabIndexForBranch(1, showPoints: false), 1);
       expect(visibleTabIndexForBranch(2, showPoints: false), 2);
-      expect(visibleTabIndexForBranch(3, showPoints: false), -1);
+      expect(visibleTabIndexForBranch(3, showPoints: false), 3);
       expect(visibleTabIndexForBranch(4, showPoints: false), -1);
-      expect(visibleTabIndexForBranch(5, showPoints: false), 3);
+      expect(visibleTabIndexForBranch(5, showPoints: false), -1);
+      expect(visibleTabIndexForBranch(6, showPoints: false), 4);
     });
   });
 
@@ -78,34 +94,34 @@ void main() {
     test('showPoints=true maps visible index to same branch', () {
       expect(
         [
-          for (var i = 0; i < 6; i++)
+          for (var i = 0; i < 7; i++)
             branchIndexForVisibleTab(i, showPoints: true),
         ],
-        [0, 1, 2, 3, 4, 5],
+        [0, 1, 2, 3, 4, 5, 6],
       );
     });
 
     test('showPoints=false maps last visible tab to bookings branch', () {
       expect(
         [
-          for (var i = 0; i < 4; i++)
+          for (var i = 0; i < 5; i++)
             branchIndexForVisibleTab(i, showPoints: false),
         ],
-        [0, 1, 2, 5],
+        [0, 1, 2, 3, 6],
       );
     });
 
     test('returns null for out-of-range visible index', () {
       expect(branchIndexForVisibleTab(-1, showPoints: true), isNull);
-      expect(branchIndexForVisibleTab(6, showPoints: true), isNull);
+      expect(branchIndexForVisibleTab(7, showPoints: true), isNull);
       expect(branchIndexForVisibleTab(-1, showPoints: false), isNull);
-      expect(branchIndexForVisibleTab(4, showPoints: false), isNull);
+      expect(branchIndexForVisibleTab(5, showPoints: false), isNull);
     });
   });
 
   group('hiddenBranchFallback', () {
     test('showPoints=true never falls back', () {
-      for (var branch = 0; branch <= 5; branch++) {
+      for (var branch = 0; branch <= 6; branch++) {
         expect(hiddenBranchFallback(branch, showPoints: true), isNull);
       }
     });
@@ -114,9 +130,10 @@ void main() {
       expect(hiddenBranchFallback(0, showPoints: false), isNull);
       expect(hiddenBranchFallback(1, showPoints: false), isNull);
       expect(hiddenBranchFallback(2, showPoints: false), isNull);
-      expect(hiddenBranchFallback(3, showPoints: false), purchasesBranchIndex);
+      expect(hiddenBranchFallback(3, showPoints: false), isNull);
       expect(hiddenBranchFallback(4, showPoints: false), purchasesBranchIndex);
-      expect(hiddenBranchFallback(5, showPoints: false), isNull);
+      expect(hiddenBranchFallback(5, showPoints: false), purchasesBranchIndex);
+      expect(hiddenBranchFallback(6, showPoints: false), isNull);
     });
   });
 }
