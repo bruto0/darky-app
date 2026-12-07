@@ -16,6 +16,7 @@ WebView больше не используется в auth (D15); всё о нё
 | [02-home.png](mockups/02-home.png) | Главная: два абонемента, заморозка у «Профи», FAB |
 | [03-schedule.png](mockups/03-schedule.png) | Расписание: фильтры, неделя, группа / «индив» / аренда |
 | [14-split-tabs-2340x1080.png](mockups/14-split-tabs-2340x1080.png) | Абонементы и расписание двумя вкладками, 2340×1080 |
+| [16-visits-groups.png](mockups/16-visits-groups.png) | Посещения: группы по месяцам, сводки и подгрузка |
 | [15-split-tabs-2800x1280.png](mockups/15-split-tabs-2800x1280.png) | То же, 2800×1280 |
 | [07-theme-menu.png](mockups/07-theme-menu.png) | Меню `⋮` справа от выхода |
 | [08-theme-dialog.png](mockups/08-theme-dialog.png) | Диалог четырёх тем |
@@ -44,6 +45,7 @@ WebView больше не используется в auth (D15); всё о нё
 
 - [src/screens.html](src/screens.html) — все экраны, темы, меню, диалог;
 - [src/split-tabs-sketch.html](src/split-tabs-sketch.html) — эскиз разделения абонементов и расписания;
+- [src/visits-groups-sketch.html](src/visits-groups-sketch.html) — эскиз группировки посещений по месяцам;
 - [src/screens.css](src/screens.css) — дизайн-токены, четыре темы, компоненты;
 - [src/fab.html](src/fab.html) — схема границ FAB;
 - [src/icons.html](src/icons.html) — иконка;
@@ -55,6 +57,7 @@ WebView больше не используется в auth (D15); всё о нё
 ```powershell
 node design/render.mjs
 node design/render-split-tabs.mjs
+node design/render-visits-groups.mjs
 python design/compose.py
 ```
 

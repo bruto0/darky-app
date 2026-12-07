@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D'arky — посещения по месяцам</title>
+<style>
+  @font-face {
+    font-family: 'Manrope';
+    src: url('../../app/assets/fonts/Manrope-VariableFont_wght.ttf') format('truetype');
+    font-weight: 200 800;
+    font-display: block;
+  }
+  :root {
+    --w: 2200px;
+    --h: 1500px;
+    --scale: 1.4;
+    --bg: #f4f0f5;
+    --paper: #fffdfd;
+    --ink: #1c1822;
+    --ink2: #615968;
+    --muted: #938a99;
+    --line: #e9e1eb;
+    --pink: #c27ba0;
+    --pink-deep: #9e5b7e;
+    --pink-soft: #f7e6ee;
+    --violet: #6c5ce7;
+    --violet-soft: #efeaFF;
+    --green: #4d9179;
+    --yellow: #f2c94c;
+    --board: #0e0d12;
+    --board-ink: #f2eef5;
+    --board-muted: #9b94a5;
+    --board-line: #2a2433;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--board); }
+  body {
+    width: var(--w);
+    height: var(--h);
+    overflow: hidden;
+    color: var(--board-ink);
+    font-family: 'Manrope', 'Segoe UI', sans-serif;
+  }
+  .board {
+    width: var(--w);
+    height: var(--h);
+    padding: 30px 38px 24px;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(900px 420px at 10% 0%, rgba(194,123,160,.13), transparent 70%),
+      radial-gradient(900px 420px at 92% 100%, rgba(108,92,231,.12), transparent 70%),
+      var(--board);
+  }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; min-height: 92px; }
+  .eyebrow { color: var(--pink); font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+  h1 { margin: 5px 0 0; font-size: 30px; line-height: 1.08; letter-spacing: -.5px; }
+  .sub { margin: 6px 0 0; color: var(--board-muted); font-size: 13px; line-height: 1.4; }
+  .meta { text-align: right; color: var(--board-muted); font-size: 11.5px; line-height: 1.5; white-space: nowrap; }
+  .meta b { color: var(--board-ink); }
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 20px; padding: 7px 0 8px; }
+  .side { width: 245px; flex: 0 0 245px; border: 1px solid var(--board-line); background: rgba(255,255,255,.035); border-radius: 18px; padding: 15px; }
+  .side .num { width: 25px; height: 25px; border-radius: 8px; background: var(--pink); color: #1a1117; display: grid; place-items: center; font-size: 11px; font-weight: 800; margin-bottom: 9px; }
+  .side h3 { margin: 0 0 6px; font-size: 14px; line-height: 1.25; }
+  .side p { margin: 0; color: var(--board-muted); font-size: 11.5px; line-height: 1.5; }
+  .side .micro { display: block; margin-top: 10px; color: #c9c2d2; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .phone-wrap { width: calc(390px * var(--scale)); height: calc(844px * var(--scale)); flex: 0 0 auto; }
+  .phone { width: 390px; height: 844px; transform: scale(var(--scale)); transform-origin: top left; background: var(--bg); color: var(--ink); border-radius: 28px; overflow: hidden; border: 1px solid #37313f; box-shadow: 0 20px 50px rgba(0,0,0,.38); display: flex; flex-direction: column; }
+  .status { height: 25px; flex: 0 0 25px; padding: 7px 17px 0; display: flex; align-items: center; justify-content: space-between; font-size: 9px; font-weight: 800; letter-spacing: .02em; }
+  .status .icons { letter-spacing: 1.5px; font-size: 8px; }
+  .screen-body { flex: 1; min-height: 0; overflow: hidden; }
+  .page-head { padding: 2px 20px 8px; }
+  .page-head h2 { margin: 0; font-size: 27px; line-height: 1.1; letter-spacing: -.04em; }
+  .page-head .count { margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+  .groups { padding: 3px 16px 0; }
+  .group {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 11px 12px 10px;
+    margin-bottom: 9px;
+    box-shadow: 0 3px 9px rgba(36,24,42,.035);
+  }
+  .group-head { display: flex; align-items: flex-start; gap: 8px; }
+  .group-head-main { flex: 1; min-width: 0; }
+  .month { font-size: 18px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; }
+  .month em { font-style: normal; color: var(--pink-deep); }
+  .group-count { margin-top: 3px; color: var(--muted); font-size: 9px; }
+  .chevron { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 8px; background: var(--bg); color: var(--ink2); display: grid; place-items: center; font-size: 12px; margin-top: 1px; }
+  .summary { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .chip { border-radius: 5px; background: var(--pink-soft); color: var(--pink-deep); padding: 2px 5px; font-size: 8.5px; font-weight: 800; white-space: nowrap; }
+  .chip.violet { background: var(--violet-soft); color: var(--violet); }
+  .chip.green { background: rgba(77,145,121,.1); color: var(--green); }
+  .chip.yellow { background: #fff1ae; color: #7f6511; }
+  .summary-label { color: var(--muted); font-size: 8px; font-weight: 700; align-self: center; }
+  .visits { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .visit { display: flex; gap: 8px; padding: 7px 0; }
+  .visit + .visit { border-top: 1px solid #f2ebf3; }
+  .visit-date { width: 37px; flex: 0 0 37px; padding-top: 1px; }
+  .visit-date b { display: block; font-size: 12px; line-height: 1; letter-spacing: -.03em; }
+  .visit-date span { display: block; margin-top: 2px; color: var(--pink-deep); font-size: 7.5px; font-weight: 800; letter-spacing: .06em; }
+  .visit-main { flex: 1; min-width: 0; }
+  .visit-title { font-size: 11px; line-height: 1.25; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .visit-meta { margin-top: 3px; color: var(--muted); font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .visit-place { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--ink2); font-size: 8.5px; font-weight: 600; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pink); flex: 0 0 5px; }
+  .load-more { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--line); display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--pink-deep); font-size: 9px; font-weight: 800; }
+  .spinner { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--pink-soft); border-top-color: var(--pink-deep); }
+  .group.collapsed { padding-bottom: 11px; }
+  .group.collapsed .summary { margin-top: 7px; }
+  .group.collapsed .visits { display: none; }
+  .group.collapsed .chevron { background: var(--pink-soft); color: var(--pink-deep); }
+  .group.expanded .chevron { background: var(--bg); color: var(--ink2); }
+  .nav { flex: 0 0 auto; background: var(--paper); border-top: 1px solid var(--line); padding-bottom: 3px; }
+  .navrow { display: flex; }
+  .tab { flex: 1; min-width: 0; text-align: center; color: var(--muted); padding: 6px 1px 5px; font-size: 8px; font-weight: 700; line-height: 1.15; }
+  .tab .ico { display: block; font-size: 14px; line-height: 1; margin-bottom: 2px; font-weight: 400; }
+  .tab.active { color: var(--pink-deep); }
+  .tab.secondary { padding-top: 4px; padding-bottom: 4px; font-size: 8px; }
+  .secondary { border-top: 1px solid var(--line); background: #fffafb; }
+  .foot { min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid var(--board-line); padding-top: 10px; color: var(--board-muted); font-size: 10.5px; line-height: 1.3; }
+  .foot b { color: var(--board-ink); }
+  .legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; background: var(--pink); }
+</style>
+</head>
+<body>
+<div class="board">
+  <header class="head">
+    <div>
+      <div class="eyebrow">D'arky · эскиз изменения</div>
+      <h1>Посещения: группы по месяцам</h1>
+      <p class="sub">Свёрнутая группа показывает разбиение по направлениям. Раскрытие последней загруженной группы подгружает следующую пачку визитов.</p>
+    </div>
+    <div class="meta"><b>Посещения · 2 состояния</b><br>шрифты приложения: 27 / 18 / 15 / 11.5 / 9.5</div>
+  </header>
+
+  <div class="stage">
+    <aside class="side">
+      <div class="num">1</div>
+      <h3>При запуске</h3>
+      <p>Раскрыт только последний (самый свежий) месяц. Остальные группы свёрнуты, но показывают сводку по направлениям.</p>
+      <span class="micro">свёрнуто / раскрыто</span>
+    </aside>
+
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span class="icons">▮▮▮ ⌁ ▰</span></div>
+        <div class="screen-body">
+          <div class="page-head">
+            <h2>Посещения</h2>
+            <div class="count">46 посещений</div>
+          </div>
+          <div class="groups">
+            <section class="group expanded">
+              <div class="group-head">
+                <div class="group-head-main">
+                  <div class="month">Ноябрь 2026</div>
+                  <div class="group-count">15 посещений · 12 часов</div>
+                </div>
+                <div class="chevron">⌃</div>
+              </div>
+              <div class="summary">
+                <span class="summary-label">направления</span>
+                <span class="chip">Бачата 10</span>
+                <span class="chip violet">Сальса 2</span>
+                <span class="chip green">индив 3</span>
+                <span class="chip yellow">сампо 5</span>
+              </div>
+              <div class="visits">
+                <div class="visit">
+                  <div class="visit-date"><b>01</b><span>НОЯ</span></div>
+                  <div class="visit-main">
+                    <div class="visit-title">Бачата · База 2.0</div>
+                    <div class="visit-meta">Наталья Губина · Александр Вечканов</div>
+                    <div class="visit-place"><i class="dot"></i>Малый зал · Абонемент № 514</div>
+                  </div>
+                </div>
+                <div class="visit">
+                  <div class="visit-date"><b>24</b><span>НОЯ</span></div>
+                  <div class="visit-main">
+                    <div class="visit-title">Бачата · Intermediate+</div>
+                    <div class="visit-meta">Диего Кальдерон · Наталья Губина</div>
+                    <div class="visit-place"><i class="dot"></i>Большой зал · Абонемент № 514</div>
+                  </div>
+                </div>
+                <div class="visit">
+                  <div class="visit-date"><b>19</b><span>НОЯ</span></div>
+                  <div class="visit-main">
+                    <div class="visit-title">Индивидуальное занятие</div>
+                    <div class="visit-meta">Андрей Чистяков</div>
+                    <div class="visit-place"><i class="dot"></i>Малый зал · Разовое</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="group collapsed">
+              <div class="group-head">
+                <div class="group-head-main">
+                  <div class="month">Октябрь 2026</div>
+                  <div class="group-count">16 посещений · 16 часов</div>
+                </div>
+                <div class="chevron">⌄</div>
+              </div>
+              <div class="summary">
+                <span class="summary-label">направления</span>
+                <span class="chip">Бачата 12</span>
+                <span class="chip violet">Сальса 2</span>
+                <span class="chip green">индив 2</span>
+              </div>
+            </section>
+
+            <section class="group collapsed">
+              <div class="group-head">
+                <div class="group-head-main">
+                  <div class="month">Сентябрь 2026</div>
+                  <div class="group-count">15 посещений · 15 часов</div>
+                </div>
+                <div class="chevron">⌄</div>
+              </div>
+              <div class="summary">
+                <span class="summary-label">направления</span>
+                <span class="chip">Бачата 11</span>
+                <span class="chip yellow">сампо 4</span>
+              </div>
+            </section>
+          </div>
+        </div>
+        <nav class="nav">
+          <div class="navrow">
+            <div class="tab"><span class="ico">▣</span>Абонементы</div>
+            <div class="tab"><span class="ico">▦</span>Расписание</div>
+            <div class="tab active"><span class="ico">◌</span>Посещения</div>
+            <div class="tab"><span class="ico">▱</span>Покупки</div>
+            <div class="tab"><span class="ico">▤</span>Записи</div>
+          </div>
+          <div class="navrow secondary">
+            <div class="tab secondary"><span class="ico">☆</span>Баллы</div>
+            <div class="tab secondary"><span class="ico">✧</span>Товары за баллы</div>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="num">2</div>
+      <h3>Последняя загруженная группа</h3>
+      <p>При раскрытии группы, в которой находится последний загруженный визит, внизу появляется загрузка следующей пачки.</p>
+      <span class="micro">подгрузка страницы</span>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span class="icons">▮▮▮ ⌁ ▰</span></div>
+        <div class="screen-body">
+          <div class="page-head">
+            <h2>Посещения</h2>
+            <div class="count">46 посещений</div>
+          </div>
+          <div class="groups">
+            <section class="group collapsed">
+              <div class="group-head">
+                <div class="group-head-main">
+                  <div class="month">Ноябрь 2026</div>
+                  <div class="group-count">15 посещений · 12 часов</div>
+                </div>
+                <div class="chevron">⌄</div>
+              </div>
+              <div class="summary">
+                <span class="summary-label">направления</span>
+                <span class="chip">Бачата 10</span>
+                <span class="chip violet">Сальса 2</span>
+                <span class="chip green">индив 3</span>
+                <span class="chip yellow">сампо 5</span>
+              </div>
+            </section>
+
+            <section class="group expanded">
+              <div class="group-head">
+                <div class="group-head-main">
+                  <div class="month">Октябрь 2026</div>
+                  <div class="group-count">16 посещений · 16 часов</div>
+                </div>
+                <div class="chevron">⌃</div>
+              </div>
+              <div class="summary">
+                <span class="summary-label">направления</span>
+                <span class="chip">Бачата 12</span>
+                <span class="chip violet">Сальса 2</span>
+                <span class="chip green">индив 2</span>
+              </div>
+              <div class="visits">
+                <div class="visit">
+                  <div class="visit-date"><b>29</b><span>ОКТ</span></div>
+                  <div class="visit-main">
+                    <div class="visit-title">Бачата · Intermediate+</div>
+                    <div class="visit-meta">Диего Кальдерон · Наталья Губина</div>
+                    <div class="visit-place"><i class="dot"></i>Большой зал · Абонемент № 381</div>
+                  </div>
+                </div>
+                <div class="visit">
+                  <div class="visit-date"><b>27</b><span>ОКТ</span></div>
+                  <div class="visit-main">
+                    <div class="visit-title">Бачата · База 2.0</div>
+                    <div class="visit-meta">Наталья Губина · Александр Вечканов</div>
+                    <div class="visit-place"><i class="dot"></i>Малый зал · Абонемент № 381</div>
+                  </div>
+                </div>
+                <div class="load-more"><span class="spinner"></span>Загружаем ещё…</div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <nav class="nav">
+          <div class="navrow">
+            <div class="tab"><span class="ico">▣</span>Абонементы</div>
+            <div class="tab"><span class="ico">▦</span>Расписание</div>
+            <div class="tab active"><span class="ico">◌</span>Посещения</div>
+            <div class="tab"><span class="ico">▱</span>Покупки</div>
+            <div class="tab"><span class="ico">▤</span>Записи</div>
+          </div>
+          <div class="navrow secondary">
+            <div class="tab secondary"><span class="ico">☆</span>Баллы</div>
+            <div class="tab secondary"><span class="ico">✧</span>Товары за баллы</div>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <div class="legend">
+      <span><i></i>сводка видна в свёрнутой и раскрытой группе</span>
+      <span><b>месяц</b> — в именительном падеже</span>
+      <span><b>порядок</b> — новые сверху</span>
+    </div>
+    <span>D'arky · эскиз · состояние раскрытия хранится в памяти до перезапуска</span>
+  </footer>
+</div>
+</body>
+</html>
