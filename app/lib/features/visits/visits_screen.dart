@@ -105,17 +105,19 @@ class _VisitsScreenState extends ConsumerState<VisitsScreen> {
     final total = loadedPages.isEmpty ? 0 : loadedPages.first.total;
     final groups = groupVisitsByMonth(visits, clock);
     final expansion = ref.watch(visitExpansionProvider);
-    final oldestGroupKey = groups.isEmpty ? null : groups.last.key;
+    final newestGroupKey = groups.isEmpty ? null : groups.first.key;
     final expandedGroups = expansion.initialized
         ? expansion.expanded
-        : (oldestGroupKey == null
+        : (newestGroupKey == null
             ? <String>{}
-            : <String>{oldestGroupKey});
+            : <String>{newestGroupKey});
 
-    if (!expansion.initialized && oldestGroupKey != null) {
+    if (!expansion.initialized && newestGroupKey != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        ref.read(visitExpansionProvider.notifier).initializeWith(oldestGroupKey);
+        ref
+            .read(visitExpansionProvider.notifier)
+            .initializeWith(newestGroupKey);
       });
     }
 

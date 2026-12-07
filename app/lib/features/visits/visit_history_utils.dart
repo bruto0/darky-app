@@ -126,7 +126,11 @@ List<VisitDirectionCount> visitDirectionsSummary(Iterable<Visit> visits) {
       visit.level ?? '',
     ].join(' ').toLowerCase();
 
-    if (searchable.contains('сампо')) {
+    // Hall rentals are shown under the shared «сампо» counter regardless of
+    // which hall was rented.
+    if (visit.targetEntity == 'hall' ||
+        searchable.contains('аренда') ||
+        searchable.contains('сампо')) {
       sampo++;
       continue;
     }

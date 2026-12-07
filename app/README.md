@@ -53,8 +53,9 @@ APK: `app/build/app/outputs/flutter-apk/app-debug.apk`.
 - **Расписание** — `widget_client_mobile/schedule` + `stickers`/`changes`, день/неделя,
   фильтры зал/преподаватель, privacy для чужих индив/аренды, pull-to-refresh
   (без FAB).
-- **Посещения** — `widget_client_lk/visits`, группы по месяцам в nominative,
-  сводка направлений, раскрытие с подгрузкой следующей страницы, pull-to-refresh.
+- **Посещения** — `widget_client_lk/visits`, группы по месяцам, по умолчанию
+  раскрыт ближайший месяц, сводка направлений (аренда — в «сампо»),
+  раскрытие с подгрузкой следующей страницы, pull-to-refresh.
 - **Покупки** — `widget_client_lk/deposits`, `type [11,12,13]`, группировка
   по месяцам, зелёные суммы, пагинация.
 - **Записи** — `widget_client_lk/schedule`, предстоящие, карточка, CTA в

@@ -28,11 +28,11 @@ class VisitExpansionController extends Notifier<VisitExpansionState> {
   @override
   VisitExpansionState build() => const VisitExpansionState();
 
-  void initializeWith(String oldestGroupKey) {
+  void initializeWith(String newestGroupKey) {
     if (state.initialized) return;
     state = VisitExpansionState(
       initialized: true,
-      expanded: {oldestGroupKey},
+      expanded: {newestGroupKey},
     );
   }
 

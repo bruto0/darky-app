@@ -96,7 +96,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('collapses all month groups except the oldest at launch', (
+  testWidgets('collapses all month groups except the newest at launch', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -142,14 +142,14 @@ void main() {
     expect(find.text('Ноябрь 2026'), findsOneWidget);
     expect(find.text('Октябрь 2026'), findsOneWidget);
     expect(find.text('Сентябрь 2026'), findsOneWidget);
-    expect(find.text('Ноябрьский визит'), findsNothing);
+    expect(find.text('Ноябрьский визит'), findsOneWidget);
     expect(find.text('Октябрьский визит'), findsNothing);
-    expect(find.text('Сентябрьский визит'), findsOneWidget);
+    expect(find.text('Сентябрьский визит'), findsNothing);
 
-    await tester.tap(find.text('Ноябрь 2026'));
+    await tester.tap(find.text('Сентябрь 2026'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ноябрьский визит'), findsOneWidget);
+    expect(find.text('Сентябрьский визит'), findsOneWidget);
   });
 
   testWidgets('expanding the last loaded group requests the next page', (
@@ -159,12 +159,11 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     final firstPage = [
-      for (var index = 0; index < 19; index++)
-        Visit(
-          id: 'nov-$index',
-          title: 'Ноябрьский визит $index',
-          visitedAt: DateTime.utc(2026, 11, 20, 9),
-        ),
+      Visit(
+        id: 'nov-first',
+        title: 'Ноябрьский визит',
+        visitedAt: DateTime.utc(2026, 11, 20, 9),
+      ),
       Visit(
         id: 'oct-last-loaded',
         title: 'Последний загруженный визит',
@@ -194,11 +193,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(requestedPages, [1]);
-    expect(find.text('Последний загруженный визит'), findsOneWidget);
+    expect(find.text('Последний загруженный визит'), findsNothing);
 
-    // Collapse the oldest group, then expand it again.
-    await tester.tap(find.text('Октябрь 2026'));
-    await tester.pumpAndSettle();
+    // Expand the oldest group that contains the last loaded visit.
     await tester.tap(find.text('Октябрь 2026'));
     await tester.pumpAndSettle();
 

@@ -135,12 +135,17 @@ void main() {
           title: 'Индивидуальное занятие',
           targetEntity: 'teacher',
         ),
-        buildVisit(id: '5', title: 'Сампо'),
+        buildVisit(
+          id: '5',
+          title: 'Большой зал',
+          targetEntity: 'hall',
+        ),
+        buildVisit(id: '6', title: 'Сампо'),
       ]);
 
       expect(
         summary.map((row) => '${row.label} ${row.count}').toList(),
-        ['Бачата 2', 'Сальса 1', 'индив 1', 'сампо 1'],
+        ['Бачата 2', 'Сальса 1', 'индив 1', 'сампо 2'],
       );
     });
 
