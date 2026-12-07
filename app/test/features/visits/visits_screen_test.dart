@@ -57,7 +57,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Посещения'), findsOneWidget);
-    expect(find.text('2 посещения'), findsOneWidget);
+    expect(find.text('2 посещения'), findsNWidgets(2));
     // 18:30 UTC is the next day in the UTC+7 branch.
     expect(find.text('18.11.2026'), findsOneWidget);
     expect(find.text('Абонемент № 514'), findsOneWidget);
@@ -94,6 +94,115 @@ void main() {
     expect(find.text('Пока нет посещений'), findsOneWidget);
     expect(find.text('Обновить'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('collapses all month groups except the oldest at launch', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final visits = [
+      Visit(
+        id: 'nov',
+        title: 'Ноябрьский визит',
+        visitedAt: DateTime.utc(2026, 11, 20, 9),
+      ),
+      Visit(
+        id: 'oct',
+        title: 'Октябрьский визит',
+        visitedAt: DateTime.utc(2026, 10, 20, 9),
+      ),
+      Visit(
+        id: 'sep',
+        title: 'Сентябрьский визит',
+        visitedAt: DateTime.utc(2026, 9, 20, 9),
+      ),
+    ];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          visitsPageProvider.overrideWith(
+            (ref, page) async => Paged(
+              items: page == 1 ? visits : const <Visit>[],
+              total: visits.length,
+              page: page,
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const VisitsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ноябрь 2026'), findsOneWidget);
+    expect(find.text('Октябрь 2026'), findsOneWidget);
+    expect(find.text('Сентябрь 2026'), findsOneWidget);
+    expect(find.text('Ноябрьский визит'), findsNothing);
+    expect(find.text('Октябрьский визит'), findsNothing);
+    expect(find.text('Сентябрьский визит'), findsOneWidget);
+
+    await tester.tap(find.text('Ноябрь 2026'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ноябрьский визит'), findsOneWidget);
+  });
+
+  testWidgets('expanding the last loaded group requests the next page', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final firstPage = [
+      for (var index = 0; index < 19; index++)
+        Visit(
+          id: 'nov-$index',
+          title: 'Ноябрьский визит $index',
+          visitedAt: DateTime.utc(2026, 11, 20, 9),
+        ),
+      Visit(
+        id: 'oct-last-loaded',
+        title: 'Последний загруженный визит',
+        visitedAt: DateTime.utc(2026, 10, 20, 9),
+      ),
+    ];
+    final requestedPages = <int>[];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          visitsPageProvider.overrideWith((ref, page) async {
+            requestedPages.add(page);
+            return Paged(
+              items: page == 1 ? firstPage : const <Visit>[],
+              total: 25,
+              page: page,
+            );
+          }),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const VisitsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(requestedPages, [1]);
+    expect(find.text('Последний загруженный визит'), findsOneWidget);
+
+    // Collapse the oldest group, then expand it again.
+    await tester.tap(find.text('Октябрь 2026'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Октябрь 2026'));
+    await tester.pumpAndSettle();
+
+    expect(requestedPages, contains(2));
   });
 
   testWidgets('loads the next page on scroll and drops page-boundary duplicates', (
@@ -151,7 +260,7 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 3000));
     await tester.pumpAndSettle();
 
-    expect(find.text('25 посещений'), findsOneWidget);
+    expect(find.text('25 посещений'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 }

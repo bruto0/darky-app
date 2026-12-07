@@ -7,7 +7,9 @@ import '../../core/models/paged.dart';
 import '../../core/models/visit.dart';
 import '../../core/time/branch_clock.dart';
 import '../../core/ui/theme.dart';
+import 'visit_group_card.dart';
 import 'visit_history_utils.dart';
+import 'visits_expansion_provider.dart';
 
 /// Paginated visit history (DESIGN.md §4.4).
 ///
@@ -75,6 +77,17 @@ class _VisitsScreenState extends ConsumerState<VisitsScreen> {
     }
   }
 
+  void _toggleGroup(
+    VisitMonthGroup group, {
+    required bool isLastLoadedGroup,
+    required bool currentlyExpanded,
+  }) {
+    ref.read(visitExpansionProvider.notifier).toggle(group.key);
+    if (!currentlyExpanded && isLastLoadedGroup) {
+      _maybeLoadMore();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -90,6 +103,21 @@ class _VisitsScreenState extends ConsumerState<VisitsScreen> {
     ];
     final visits = dedupeVisits(loadedPages.expand((page) => page.items));
     final total = loadedPages.isEmpty ? 0 : loadedPages.first.total;
+    final groups = groupVisitsByMonth(visits, clock);
+    final expansion = ref.watch(visitExpansionProvider);
+    final oldestGroupKey = groups.isEmpty ? null : groups.last.key;
+    final expandedGroups = expansion.initialized
+        ? expansion.expanded
+        : (oldestGroupKey == null
+            ? <String>{}
+            : <String>{oldestGroupKey});
+
+    if (!expansion.initialized && oldestGroupKey != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(visitExpansionProvider.notifier).initializeWith(oldestGroupKey);
+      });
+    }
 
     final firstPage = pages.first;
     final lastPage = pages.last;
@@ -113,17 +141,6 @@ class _VisitsScreenState extends ConsumerState<VisitsScreen> {
     final loadingMore = showList && _requestedPages > 1 && lastPage.isLoading;
     final loadMoreFailed =
         showList && _requestedPages > 1 && lastPage.hasError;
-
-    if (showList) {
-      // Fill the viewport when the first page is shorter than the screen.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        if (_hasMore || _lastPageLoading || _lastPageFailed) return;
-        if (_requestedPages >= _maxPage) return;
-        if (!_scrollController.hasClients) return;
-        if (_scrollController.position.extentAfter < 320) _maybeLoadMore();
-      });
-    }
 
     return Scaffold(
       backgroundColor: palette.bg,
@@ -195,15 +212,23 @@ class _VisitsScreenState extends ConsumerState<VisitsScreen> {
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                   sliver: SliverList.builder(
-                    itemCount: visits.length,
+                    itemCount: groups.length,
                     itemBuilder: (context, index) {
+                      final group = groups[index];
+                      final isExpanded = expandedGroups.contains(group.key);
                       return Padding(
                         padding: EdgeInsets.only(
-                          bottom: index == visits.length - 1 ? 0 : 8,
+                          bottom: index == groups.length - 1 ? 0 : 8,
                         ),
-                        child: VisitCard(
-                          visit: visits[index],
+                        child: VisitGroupCard(
+                          group: group,
+                          expanded: isExpanded,
                           clock: clock,
+                          onToggle: () => _toggleGroup(
+                            group,
+                            isLastLoadedGroup: index == groups.length - 1,
+                            currentlyExpanded: isExpanded,
+                          ),
                         ),
                       );
                     },

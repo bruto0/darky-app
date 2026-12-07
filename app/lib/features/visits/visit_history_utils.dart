@@ -24,6 +24,137 @@ List<Visit> dedupeVisits(Iterable<Visit> visits) {
 }
 
 /// «89 посещений», «1 посещение», «2 посещения».
+/// One month of visits, in reverse chronological order at the list level.
+class VisitMonthGroup {
+  const VisitMonthGroup({
+    required this.key,
+    required this.label,
+    required this.visits,
+  });
+
+  /// Stable `yyyy-MM` key (or `unknown`).
+  final String key;
+
+  /// Month and year in the nominative case, e.g. «Ноябрь 2026».
+  final String label;
+
+  final List<Visit> visits;
+
+  List<VisitDirectionCount> get directions => visitDirectionsSummary(visits);
+}
+
+/// A direction summary row: a style name, `индив` or `сампо`.
+class VisitDirectionCount {
+  const VisitDirectionCount({required this.label, required this.count});
+
+  final String label;
+  final int count;
+}
+
+const _monthNamesNominative = [
+  'Январь',
+  'Февраль',
+  'Март',
+  'Апрель',
+  'Май',
+  'Июнь',
+  'Июль',
+  'Август',
+  'Сентябрь',
+  'Октябрь',
+  'Ноябрь',
+  'Декабрь',
+];
+
+/// Groups visits by branch-local month, newest group first.
+///
+/// The order inside each group is preserved (the API returns newest first).
+/// Visits without a date are placed in a final «Без даты» group.
+List<VisitMonthGroup> groupVisitsByMonth(
+  Iterable<Visit> visits,
+  BranchClock clock,
+) {
+  final buckets = <String, List<Visit>>{};
+  final dates = <String, DateTime>{};
+  for (final visit in visits) {
+    final visitedAt = visit.visitedAt;
+    final key = visitedAt == null
+        ? 'unknown'
+        : '${clock.branchDate(visitedAt).year.toString().padLeft(4, '0')}-'
+            '${clock.branchDate(visitedAt).month.toString().padLeft(2, '0')}';
+    buckets.putIfAbsent(key, () => []).add(visit);
+    if (visitedAt != null) {
+      dates[key] = clock.branchDate(visitedAt);
+    }
+  }
+
+  final groups = <VisitMonthGroup>[
+    for (final entry in buckets.entries)
+      VisitMonthGroup(
+        key: entry.key,
+        label: _monthGroupLabel(entry.key, dates[entry.key]),
+        visits: entry.value,
+      ),
+  ];
+  groups.sort((a, b) {
+    if (a.key == 'unknown') return 1;
+    if (b.key == 'unknown') return -1;
+    return b.key.compareTo(a.key);
+  });
+  return groups;
+}
+
+String _monthGroupLabel(String key, DateTime? date) {
+  if (key == 'unknown' || date == null) return 'Без даты';
+  return '${_monthNamesNominative[date.month - 1]} ${date.year}';
+}
+
+/// Counts visits per direction for the group card.
+///
+/// Style directions are sorted by count descending (then alphabetically),
+/// followed by `индив` and `сампо`, as specified by the product owner.
+List<VisitDirectionCount> visitDirectionsSummary(Iterable<Visit> visits) {
+  final directions = <String, int>{};
+  var individual = 0;
+  var sampo = 0;
+
+  for (final visit in visits) {
+    final title = (visit.title ?? visit.targetName ?? '').trim();
+    final searchable = [
+      title,
+      visit.targetName ?? '',
+      visit.level ?? '',
+    ].join(' ').toLowerCase();
+
+    if (searchable.contains('сампо')) {
+      sampo++;
+      continue;
+    }
+    if (visit.targetEntity == 'teacher') {
+      individual++;
+      continue;
+    }
+    if (title.isEmpty) continue;
+    directions[title] = (directions[title] ?? 0) + 1;
+  }
+
+  final rows = [
+    for (final entry in directions.entries)
+      VisitDirectionCount(label: entry.key, count: entry.value),
+  ]..sort((a, b) {
+      final byCount = b.count.compareTo(a.count);
+      return byCount != 0 ? byCount : a.label.compareTo(b.label);
+    });
+
+  if (individual > 0) {
+    rows.add(VisitDirectionCount(label: 'индив', count: individual));
+  }
+  if (sampo > 0) {
+    rows.add(VisitDirectionCount(label: 'сампо', count: sampo));
+  }
+  return rows;
+}
+
 String formatVisitsCount(int count) {
   return '$count ${_plural(count, 'посещение', 'посещения', 'посещений')}';
 }

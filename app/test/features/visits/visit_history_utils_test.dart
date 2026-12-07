@@ -19,6 +19,8 @@ Visit buildVisit({
   String? hallName,
   bool? byAccount,
   String? styleColor,
+  String? targetEntity,
+  String? level,
 }) {
   return Visit(
     id: id,
@@ -32,6 +34,8 @@ Visit buildVisit({
     hallName: hallName,
     byAccount: byAccount,
     styleColor: styleColor,
+    targetEntity: targetEntity,
+    level: level,
   );
 }
 
@@ -77,6 +81,76 @@ void main() {
       expect(formatVisitsCount(11), '11 посещений');
       expect(formatVisitsCount(21), '21 посещение');
       expect(formatVisitsCount(89), '89 посещений');
+    });
+  });
+
+  group('groupVisitsByMonth', () {
+    final clock = BranchClock(offset: const Duration(hours: 7));
+
+    test('groups by branch month in reverse chronological order', () {
+      final groups = groupVisitsByMonth([
+        buildVisit(
+          id: 'nov',
+          title: 'Бачата',
+          visitedAt: DateTime.utc(2026, 11, 20, 9),
+        ),
+        buildVisit(
+          id: 'oct',
+          title: 'Сальса',
+          visitedAt: DateTime.utc(2026, 10, 20, 9),
+        ),
+        buildVisit(
+          id: 'sep',
+          title: 'Бачата',
+          visitedAt: DateTime.utc(2026, 9, 20, 9),
+        ),
+      ], clock);
+
+      expect(groups.map((group) => group.label), [
+        'Ноябрь 2026',
+        'Октябрь 2026',
+        'Сентябрь 2026',
+      ]);
+      expect(groups.first.visits.single.id, 'nov');
+    });
+
+    test('places visits without a date in a final group', () {
+      final groups = groupVisitsByMonth([
+        buildVisit(id: 'dated', visitedAt: DateTime.utc(2026, 11, 1, 9)),
+        buildVisit(id: 'unknown'),
+      ], clock);
+
+      expect(groups.last.label, 'Без даты');
+    });
+  });
+
+  group('visitDirectionsSummary', () {
+    test('sorts directions by count, then adds индив and сампо', () {
+      final summary = visitDirectionsSummary([
+        buildVisit(id: '1', title: 'Бачата'),
+        buildVisit(id: '2', title: 'Бачата'),
+        buildVisit(id: '3', title: 'Сальса'),
+        buildVisit(
+          id: '4',
+          title: 'Индивидуальное занятие',
+          targetEntity: 'teacher',
+        ),
+        buildVisit(id: '5', title: 'Сампо'),
+      ]);
+
+      expect(
+        summary.map((row) => '${row.label} ${row.count}').toList(),
+        ['Бачата 2', 'Сальса 1', 'индив 1', 'сампо 1'],
+      );
+    });
+
+    test('does not show the word направления or zero-count rows', () {
+      final summary = visitDirectionsSummary([
+        buildVisit(id: '1', title: 'Бачата'),
+      ]);
+
+      expect(summary.single.label, 'Бачата');
+      expect(summary.any((row) => row.count == 0), isFalse);
     });
   });
 
