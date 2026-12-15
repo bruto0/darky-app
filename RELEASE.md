@@ -44,7 +44,8 @@ release собирается с debug-подписью (для локально�
 - Android release `1.6.1+24` установлен через wireless adb:
   `versionName=1.6.1`, `versionCode=24`.
 - Android release `1.6.2+25` (minSdk 34) собран и проверен на
-  AVD Android 14 (API 34); на HONOR ещё не устанавливался.
+  AVD Android 14 (API 34), установлен на HONOR:
+  `versionName=1.6.2`, `versionCode=25`.
 - APK автоматически загружаются в папки брендов на Яндекс Диске после
   успешной сборки (`tools/build-brand.ps1`).
 - iOS: конфигурация для отдельных IPA `Darky-1.5.0-22.ipa` и
