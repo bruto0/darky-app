@@ -9,7 +9,7 @@
 
 Результат: `app/build/app/outputs/flutter-apk/app-darky-release.apk` и
 `app/build/app/outputs/flutter-apk/app-virage-release.apk` (universal APK,
-`ru.impulsecrm.darky` и `ru.impulsecrm.virage`, version `1.6.1+24`, targetSdk 35).
+`ru.impulsecrm.darky` и `ru.impulsecrm.virage`, version `1.6.2+25`, targetSdk 35, minSdk 34).
 
 ## Подпись
 
@@ -43,6 +43,8 @@ release собирается с debug-подписью (для локально�
 - Устройство: **HONOR BVL-AN16**, Android 17.
 - Android release `1.6.1+24` установлен через wireless adb:
   `versionName=1.6.1`, `versionCode=24`.
+- Android release `1.6.2+25` (minSdk 34) собран и проверен на
+  AVD Android 14 (API 34); на HONOR ещё не устанавливался.
 - APK автоматически загружаются в папки брендов на Яндекс Диске после
   успешной сборки (`tools/build-brand.ps1`).
 - iOS: конфигурация для отдельных IPA `Darky-1.5.0-22.ipa` и

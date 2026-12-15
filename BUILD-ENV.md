@@ -15,13 +15,13 @@
 | Flutter | `D:\distrib\devel\flutter` — stable 3.50.0, Dart 3.14.0 |
 | Gradle cache | `J:\.gradle` (`GRADLE_USER_HOME`) |
 | Package id | `ru.impulsecrm.darky` / `ru.impulsecrm.virage` |
-| minSdk / targetSdk / compileSdk | 35 / 35 / 36 |
+| minSdk / targetSdk / compileSdk | 34 / 35 / 36 |
 
 `flutter doctor` использует **JDK 21** (привязан через `flutter config --jdk-dir`), Android toolchain — OK, лицензии приняты. Visual Studio отмечен крестом — для Android он не нужен. Есть предупреждение о двух `adb.exe`; скрипт окружения ставит в PATH adb из Android SDK.
 
 **Smoke build 19.11.2026:** временный Flutter-проект прошёл `flutter test`; `flutter build apk --debug` собрал APK (158 МБ, debug) на JDK 21 и Android SDK. Gradle скачал NDK 28.2 и platform 36 и закэшировал их в `J:\.gradle` / SDK.
 
-**Foundation (реальный `app/`) 19.11.2026:** `flutter analyze` — 0, `flutter test` — 30 тестов, `flutter build apk --debug` — успешно. APK: `app/build/app/outputs/flutter-apk/app-debug.apk`. `compileSdk = 36` требуется плагинами `flutter_secure_storage` и `shared_preferences_android`; `targetSdk = minSdk = 35`, поэтому поведение Android 15 сохраняется.
+**Foundation (реальный `app/`) 19.11.2026:** `flutter analyze` — 0, `flutter test` — 30 тестов, `flutter build apk --debug` — успешно. APK: `app/build/app/outputs/flutter-apk/app-debug.apk`. `compileSdk = 36` требуется плагинами `flutter_secure_storage` и `shared_preferences_android`; `targetSdk = 35`, `minSdk = 34`: поддержка Android 14+, поведение Android 15 сохраняется.
 
 **MVP-разделы (20.11.2026):** реализованы профиль/абонементы, расписание
 (stickers/changes, фильтры, pull-to-refresh), посещения, покупки, записи. `flutter analyze` — 0,
