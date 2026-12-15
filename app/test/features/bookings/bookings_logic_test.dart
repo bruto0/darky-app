@@ -84,6 +84,54 @@ void main() {
       expect(result.map((booking) => booking.id), ['dated']);
     });
 
+    test('one-off booking on the current day uses minutesBegin as start', () {
+      final booking = Booking(
+        id: 'today-rent',
+        date: DateTime.utc(2026, 11, 20),
+        minutesBegin: 20 * 60,
+        minutesEnd: 21 * 60,
+      );
+
+      expect(bookingStart(clock, booking), DateTime(2026, 11, 20, 20));
+      expect(bookingDateBadge(bookingStart(clock, booking)!), '20 НОЯ');
+      expect(bookingTimeRange(clock, booking), '20:00–21:00');
+      expect(
+        upcomingBookings([booking], clock).map((item) => item.id),
+        ['today-rent'],
+      );
+    });
+
+    test('one-off booking whose minutesBegin has already passed is hidden', () {
+      final result = upcomingBookings([
+        Booking(
+          id: 'today-past',
+          date: DateTime.utc(2026, 11, 20),
+          minutesBegin: 10 * 60,
+        ),
+      ], clock);
+      expect(result, isEmpty);
+    });
+
+    test('date-only booking without minutesBegin keeps UTC-midnight behaviour', () {
+      final booking = Booking(
+        id: 'date-only',
+        date: DateTime.utc(2026, 11, 20),
+      );
+
+      expect(bookingStart(clock, booking), DateTime(2026, 11, 20, 7));
+      expect(upcomingBookings([booking], clock), isEmpty);
+    });
+
+    test('minutesBegin overrides the instant time but keeps its branch date', () {
+      final booking = Booking(
+        id: 'with-instant',
+        startsAt: DateTime.utc(2026, 11, 20, 9),
+        minutesBegin: 20 * 60,
+      );
+
+      expect(bookingStart(clock, booking), DateTime(2026, 11, 20, 20));
+    });
+
     test('ties are broken deterministically', () {
       final result = upcomingBookings([
         Booking(

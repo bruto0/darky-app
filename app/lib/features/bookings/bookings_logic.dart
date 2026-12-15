@@ -61,17 +61,35 @@ String bookingDateBadge(DateTime branchDate) {
 /// or an ISO string with an offset) or as a naive branch-local string. A UTC
 /// instant is converted with [BranchClock]; a naive value is already club time
 /// and is used as is, so the device timezone never leaks into the list.
+///
+/// One-off schedule items arrive with `date` = UTC midnight of the calendar
+/// date (and sometimes `dateBegin`), while the actual start time lives in
+/// `minutesBegin`. Without applying `minutesBegin` the start would be 07:00
+/// in a UTC+7 branch, so a same-day booking would be treated as already past
+/// after 07:00 local. The club-local time always wins when `minutesBegin` is
+/// present.
 DateTime? bookingStart(BranchClock clock, Booking booking) {
   final instant = booking.startsAt ?? booking.date;
   if (instant == null) return null;
-  if (instant.isUtc) return clock.branchDate(instant);
+  final wall = instant.isUtc ? clock.branchDate(instant) : instant;
+  final minutes = booking.minutesBegin;
+  if (minutes != null) {
+    final normalized = minutes % (24 * 60);
+    return DateTime(
+      wall.year,
+      wall.month,
+      wall.day,
+      normalized ~/ 60,
+      normalized % 60,
+    );
+  }
   return DateTime(
-    instant.year,
-    instant.month,
-    instant.day,
-    instant.hour,
-    instant.minute,
-    instant.second,
+    wall.year,
+    wall.month,
+    wall.day,
+    wall.hour,
+    wall.minute,
+    wall.second,
   );
 }
 
