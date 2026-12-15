@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D'arky — день недели в карточке посещения</title>
+<style>
+  @font-face {
+    font-family: 'Manrope';
+    src: url('../../app/assets/fonts/Manrope-VariableFont_wght.ttf') format('truetype');
+    font-weight: 200 800;
+    font-display: block;
+  }
+  :root {
+    --w: 1900px;
+    --h: 1400px;
+    --scale: 1.3;
+    --bg: #f4f0f5;
+    --paper: #fffdfd;
+    --ink: #1c1822;
+    --ink2: #615968;
+    --muted: #938a99;
+    --line: #e9e1eb;
+    --pink: #c27ba0;
+    --pink-deep: #9e5b7e;
+    --pink-soft: #f7e6ee;
+    --violet: #6c5ce7;
+    --violet-soft: #efeaFF;
+    --board: #0e0d12;
+    --board-ink: #f2eef5;
+    --board-muted: #9b94a5;
+    --board-line: #2a2433;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--board); }
+  body { width: var(--w); height: var(--h); overflow: hidden; color: var(--board-ink); font-family: 'Manrope', 'Segoe UI', sans-serif; }
+  .board { width: var(--w); height: var(--h); padding: 30px 38px 24px; display: flex; flex-direction: column;
+    background: radial-gradient(900px 420px at 8% 0%, rgba(194,123,160,.13), transparent 70%), radial-gradient(900px 420px at 92% 100%, rgba(108,92,231,.12), transparent 70%), var(--board); }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; min-height: 90px; }
+  .eyebrow { color: var(--pink); font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+  h1 { margin: 5px 0 0; font-size: 30px; line-height: 1.08; letter-spacing: -.5px; }
+  .sub { margin: 6px 0 0; color: var(--board-muted); font-size: 13px; line-height: 1.4; }
+  .meta { text-align: right; color: var(--board-muted); font-size: 11.5px; line-height: 1.5; white-space: nowrap; }
+  .meta b { color: var(--board-ink); }
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 48px; padding: 8px 30px 6px; }
+  .phone-wrap { width: calc(390px * var(--scale)); height: calc(844px * var(--scale)); flex: 0 0 auto; }
+  .phone { width: 390px; height: 844px; transform: scale(var(--scale)); transform-origin: top left; background: var(--bg); color: var(--ink); border-radius: 28px; overflow: hidden; border: 1px solid #37313f; box-shadow: 0 20px 50px rgba(0,0,0,.38); }
+  .status { height: 25px; padding: 7px 17px 0; display: flex; justify-content: space-between; font-size: 9px; font-weight: 800; }
+  .status .icons { letter-spacing: 1.5px; font-size: 8px; }
+  .page-head { padding: 2px 20px 6px; }
+  .page-head h2 { margin: 0; font-size: 27px; line-height: 1.1; letter-spacing: -.04em; }
+  .page-head .count { margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+  .group { margin: 8px 16px 0; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 11px 12px 10px; box-shadow: 0 3px 9px rgba(36,24,42,.035); }
+  .group-head { display: flex; align-items: flex-start; gap: 8px; }
+  .month { flex: 1; font-size: 18px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; }
+  .group-count { margin-top: 3px; color: var(--muted); font-size: 9px; }
+  .chevron { width: 24px; height: 24px; border-radius: 8px; background: var(--bg); color: var(--ink2); display: grid; place-items: center; font-size: 12px; }
+  .summary { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .chip { border-radius: 5px; background: var(--pink-soft); color: var(--pink-deep); padding: 2px 5px; font-size: 8.5px; font-weight: 800; white-space: nowrap; }
+  .chip.violet { background: var(--violet-soft); color: var(--violet); }
+  .chip.yellow { background: #fff1ae; color: #7f6511; }
+  .visits { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .visit { display: flex; gap: 8px; padding: 7px 0; }
+  .visit + .visit { border-top: 1px solid #f2ebf3; }
+  .visit-date { width: 76px; flex: 0 0 76px; padding-top: 1px; }
+  .visit-date b { display: block; font-size: 9px; line-height: 1.2; letter-spacing: -.01em; font-weight: 800; white-space: nowrap; }
+  .visit-date span { display: block; margin-top: 2px; color: var(--pink-deep); font-size: 7.5px; font-weight: 800; letter-spacing: .06em; }
+  .visit-main { flex: 1; min-width: 0; }
+  .visit-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+  .visit-title { font-size: 11px; line-height: 1.25; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .visit-service { border-radius: 999px; background: var(--pink-soft); color: var(--pink-deep); padding: 2px 6px; font-size: 8px; font-weight: 700; white-space: nowrap; flex: 0 0 auto; }
+  .visit-meta { margin-top: 3px; color: var(--muted); font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .visit-place { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--ink2); font-size: 8.5px; font-weight: 600; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pink); flex: 0 0 5px; }
+  .why { width: 555px; flex: 0 0 555px; display: flex; flex-direction: column; gap: 22px; }
+  .why h3 { margin: 0; font-size: 18px; line-height: 1.2; }
+  .why p { margin: 6px 0 0; color: var(--board-muted); font-size: 12px; line-height: 1.5; }
+  .card-demo { background: var(--paper); color: var(--ink); border-radius: 17px; border: 1px solid #e1d9e5; padding: 13px 14px; box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+  .demo-label { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+  .tag { border-radius: 999px; padding: 4px 8px; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .tag.old { color: var(--muted); border: 1px solid var(--line); }
+  .tag.new { color: #fff; background: var(--ink); }
+  .demo-caption { color: var(--board-muted); font-size: 10.5px; }
+  .rowline { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .date-old { color: var(--muted); font-size: 12px; font-weight: 700; }
+  .date-new { color: var(--ink); font-size: 12px; font-weight: 800; }
+  .date-new span { color: var(--pink-deep); }
+  .demo-title { margin-top: 6px; font-size: 13px; font-weight: 800; }
+  .demo-meta { margin-top: 4px; color: var(--muted); font-size: 10px; }
+  .demo-place { margin-top: 5px; color: var(--ink2); font-size: 10px; display: flex; gap: 5px; align-items: center; }
+  .note { border-left: 3px solid var(--pink); background: rgba(255,255,255,.04); border-radius: 0 12px 12px 0; padding: 12px 14px; color: #c9c2d2; font-size: 11.5px; line-height: 1.5; }
+  .note b { color: #fff; }
+  .foot { min-height: 32px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--board-line); padding-top: 10px; color: var(--board-muted); font-size: 10.5px; }
+  .foot b { color: var(--board-ink); }
+</style>
+</head>
+<body>
+<div class="board">
+  <header class="head">
+    <div>
+      <div class="eyebrow">D'arky · эскиз изменения</div>
+      <h1>День недели рядом с датой в посещении</h1>
+      <p class="sub">В верхней строке карточки к дате добавляется сокращённый день недели, рассчитанный по часовому поясу филиала.</p>
+    </div>
+    <div class="meta"><b>Посещения · карточка</b><br>типографика: 27 / 18 / 15 / 11.5 / 9.5</div>
+  </header>
+
+  <div class="stage">
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span class="icons">▮▮▮ ⌁ ▰</span></div>
+        <div class="page-head">
+          <h2>Посещения</h2>
+          <div class="count">95 посещений</div>
+        </div>
+        <section class="group">
+          <div class="group-head">
+            <div class="month">Ноябрь 2026<div class="group-count">15 посещений · 12 часов</div></div>
+            <div class="chevron">⌃</div>
+          </div>
+          <div class="summary">
+            <span class="chip">Бачата 11</span>
+            <span class="chip violet">индив 1</span>
+            <span class="chip yellow">сампо 3</span>
+          </div>
+          <div class="visits">
+            <div class="visit">
+              <div class="visit-date"><b>17.11.2026 · Вт</b></div>
+              <div class="visit-main">
+                <div class="visit-top"><div class="visit-title">Бачата · База 2.0</div><span class="visit-service">Абонемент № 514</span></div>
+                <div class="visit-meta">Наталья Губина · Александр Вечканов</div>
+                <div class="visit-place"><i class="dot"></i>Малый зал · Главный</div>
+              </div>
+            </div>
+            <div class="visit">
+              <div class="visit-date"><b>16.11.2026 · Пн</b></div>
+              <div class="visit-main">
+                <div class="visit-top"><div class="visit-title">Индивидуальное занятие</div><span class="visit-service">Разовое</span></div>
+                <div class="visit-meta">Андрей Чистяков</div>
+                <div class="visit-place"><i class="dot"></i>Малый зал · Главный</div>
+              </div>
+            </div>
+            <div class="visit">
+              <div class="visit-date"><b>12.11.2026 · Чт</b></div>
+              <div class="visit-main">
+                <div class="visit-top"><div class="visit-title">Бачата · Intermediate+</div><span class="visit-service">Абонемент № 514</span></div>
+                <div class="visit-meta">Диего Кальдерон · Наталья Губина</div>
+                <div class="visit-place"><i class="dot"></i>Большой зал · Главный</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <aside class="why">
+      <div>
+        <h3>Как меняется карточка</h3>
+        <p>Дата остаётся в формате <b>ДД.ММ.ГГГГ</b>; день недели идёт сразу справа через разделитель. Отдельная строка не нужна — высота карточки не меняется.</p>
+      </div>
+
+      <div class="card-demo">
+        <div class="demo-label"><span class="tag old">Сейчас</span><span class="demo-caption">только дата</span></div>
+        <div class="rowline"><span class="date-old">17.11.2026</span><span class="visit-service">Абонемент № 514</span></div>
+        <div class="demo-title">Бачата · База 2.0</div>
+        <div class="demo-meta">Наталья Губина · Александр Вечканов</div>
+        <div class="demo-place"><i class="dot"></i>Малый зал · Главный</div>
+      </div>
+
+      <div class="card-demo">
+        <div class="demo-label"><span class="tag new">Предлагаю</span><span class="demo-caption">дата + день недели</span></div>
+        <div class="rowline"><span class="date-new">17.11.2026 <span>· Вт</span></span><span class="visit-service">Абонемент № 514</span></div>
+        <div class="demo-title">Бачата · База 2.0</div>
+        <div class="demo-meta">Наталья Губина · Александр Вечканов</div>
+        <div class="demo-place"><i class="dot"></i>Малый зал · Главный</div>
+      </div>
+
+      <div class="note">
+        <b>День недели</b> вычисляется в часовом поясе филиала (UTC+7), как и сама дата. Для одной даты в разных часовых поясах он не «перескочит».
+      </div>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <span><b>Формат:</b> 17.11.2026 · Вт</span>
+    <span>D'arky · эскиз · остальные элементы карточки не меняются</span>
+  </footer>
+</div>
+</body>
+</html>
