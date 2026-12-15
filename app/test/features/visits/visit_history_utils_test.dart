@@ -186,6 +186,32 @@ void main() {
     });
   });
 
+  group('visitDateWithWeekdayLabel', () {
+    final clock = BranchClock(offset: const Duration(hours: 7));
+
+    test('adds the branch-local weekday next to the date', () {
+      final visit = buildVisit(
+        id: '1',
+        visitedAt: DateTime.utc(2026, 11, 17, 9),
+      );
+
+      expect(visitDateWithWeekdayLabel(clock, visit), '17.11.2026 · Вт');
+    });
+
+    test('uses the branch date when UTC is on the previous day', () {
+      final visit = buildVisit(
+        id: '1',
+        visitedAt: DateTime.utc(2026, 11, 17, 18, 30),
+      );
+
+      expect(visitDateWithWeekdayLabel(clock, visit), '18.11.2026 · Ср');
+    });
+
+    test('returns a dash for a missing date', () {
+      expect(visitDateWithWeekdayLabel(clock, buildVisit(id: '1')), '—');
+    });
+  });
+
   group('visitServiceLabel', () {
     test('account visit with a service number', () {
       expect(

@@ -34,7 +34,7 @@ flutter run -d emulator-5554
 
 ```powershell
 flutter analyze
-flutter test      # 242 tests
+flutter test      # 249 tests
 flutter build apk --debug --flavor darky
 ```
 

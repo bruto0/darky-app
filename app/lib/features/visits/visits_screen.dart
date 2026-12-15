@@ -330,7 +330,9 @@ class VisitCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      visitDateLabel(clock, visit),
+                      visitDateWithWeekdayLabel(clock, visit),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: text.bodySmall?.copyWith(
                         color: palette.muted,
                         fontWeight: FontWeight.w700,

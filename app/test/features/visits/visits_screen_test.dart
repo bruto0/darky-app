@@ -59,7 +59,7 @@ void main() {
     expect(find.text('Посещения'), findsOneWidget);
     expect(find.text('2 посещения'), findsNWidgets(2));
     // 18:30 UTC is the next day in the UTC+7 branch.
-    expect(find.text('18.11.2026'), findsOneWidget);
+    expect(find.text('18.11.2026 · Ср'), findsOneWidget);
     expect(find.text('Абонемент № 514'), findsOneWidget);
     expect(find.text('Разовое занятие'), findsOneWidget);
     expect(find.text('Бачата Dominican flow'), findsOneWidget);

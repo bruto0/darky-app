@@ -173,6 +173,21 @@ String visitDateLabel(BranchClock clock, Visit visit) {
   return clock.dateFormat('dd.MM.yyyy').format(clock.branchDate(visitedAt));
 }
 
+/// Branch-local date and short weekday, e.g. `17.11.2026 · Вт`.
+///
+/// The weekday is calculated from the same branch-local date as the date
+/// itself, so the device timezone never changes it.
+String visitDateWithWeekdayLabel(BranchClock clock, Visit visit) {
+  final visitedAt = visit.visitedAt;
+  if (visitedAt == null) return '—';
+  final date = clock.branchDate(visitedAt);
+  final weekdayRaw = clock.weekdayShort(date).trim();
+  final weekday = weekdayRaw.isEmpty
+      ? ''
+      : '${weekdayRaw[0].toUpperCase()}${weekdayRaw.substring(1)}';
+  return '${clock.dateFormat('dd.MM.yyyy').format(date)} · $weekday';
+}
+
 /// «Абонемент № 514» for account visits, «Разовое занятие» otherwise.
 String visitServiceLabel(Visit visit) {
   final number = visit.serviceNumber;

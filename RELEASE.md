@@ -9,7 +9,7 @@
 
 Результат: `app/build/app/outputs/flutter-apk/app-darky-release.apk` и
 `app/build/app/outputs/flutter-apk/app-virage-release.apk` (universal APK,
-`ru.impulsecrm.darky` и `ru.impulsecrm.virage`, version `1.6.2+25`, targetSdk 35, minSdk 34).
+`ru.impulsecrm.darky` и `ru.impulsecrm.virage`, version `1.6.3+26`, targetSdk 35, minSdk 34).
 
 ## Подпись
 
