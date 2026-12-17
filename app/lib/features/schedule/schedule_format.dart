@@ -23,22 +23,14 @@ const _ruMonthsGenitive = <String>[
   'декабря',
 ];
 
-const _ruWeekdaysShort = <String>[
-  'ПН',
-  'ВТ',
-  'СР',
-  'ЧТ',
-  'ПТ',
-  'СБ',
-  'ВС',
-];
+const _ruWeekdaysShort = <String>['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
 
 String _twoDigits(int value) => value.toString().padLeft(2, '0');
 
 /// `960` → `16:00`.
 String formatMinutesOfDay(int minutes) {
-  final normalized = ((minutes % Duration.minutesPerDay) +
-          Duration.minutesPerDay) %
+  final normalized =
+      ((minutes % Duration.minutesPerDay) + Duration.minutesPerDay) %
       Duration.minutesPerDay;
   return '${_twoDigits(normalized ~/ 60)}:${_twoDigits(normalized % 60)}';
 }
@@ -80,12 +72,24 @@ String? scheduleDurationText(ScheduleItem item) {
   return minutes == null ? null : '$minutes мин';
 }
 
+/// Note for a moved lesson: `Перенесено с 18:00, Большой зал`.
+String? scheduleTransferNote(ScheduleItem item) {
+  final origin = item.transferredFrom;
+  if (origin == null) return null;
+  final time = origin.minutesBegin == null
+      ? null
+      : formatMinutesOfDay(origin.minutesBegin!);
+  final hall = origin.hallName?.trim();
+  final hasHall = hall != null && hall.isNotEmpty;
+  if (time != null) {
+    return 'Перенесено с $time${hasHall ? ', $hall' : ''}';
+  }
+  if (hasHall) return 'Перенесено из зала «$hall»';
+  return 'Перенесено';
+}
+
 /// Branch-local header date: `Сегодня, 19 ноября` or `19 ноября`.
-String scheduleDayTitle(
-  DateTime day,
-  DateTime today,
-  BranchClock clock,
-) {
+String scheduleDayTitle(DateTime day, DateTime today, BranchClock clock) {
   final formatted = _formatDay(day, clock);
   return clock.isSameDay(day, today) ? 'Сегодня, $formatted' : formatted;
 }

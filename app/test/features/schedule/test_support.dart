@@ -33,6 +33,8 @@ ScheduleItem scheduleItem({
   String? stickerColor,
   String? changeText,
   String? typeTitle,
+  bool isCancelled = false,
+  ScheduleTransferOrigin? transferredFrom,
 }) {
   return ScheduleItem(
     id: id,
@@ -56,6 +58,8 @@ ScheduleItem scheduleItem({
     stickerColor: stickerColor,
     changeText: changeText,
     typeTitle: typeTitle,
+    isCancelled: isCancelled,
+    transferredFrom: transferredFrom,
   );
 }
 

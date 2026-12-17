@@ -23,6 +23,8 @@ class ScheduleItem {
     this.stickerName,
     this.stickerColor,
     this.changeText,
+    this.isCancelled = false,
+    this.transferredFrom,
     this.color,
     this.regular,
     this.dateEnd,
@@ -31,29 +33,34 @@ class ScheduleItem {
   factory ScheduleItem.fromJson(Map<String, dynamic> json) {
     final hall = json['hall'] is Map ? json['hall'] as Map : const {};
     final teacher = json['teacher'] is Map ? json['teacher'] as Map : const {};
-    final teacher1 =
-        json['teacher1'] is Map ? json['teacher1'] as Map : const {};
-    final teacher2 =
-        json['teacher2'] is Map ? json['teacher2'] as Map : const {};
+    final teacher1 = json['teacher1'] is Map
+        ? json['teacher1'] as Map
+        : const {};
+    final teacher2 = json['teacher2'] is Map
+        ? json['teacher2'] as Map
+        : const {};
     final client = json['client'] is Map ? json['client'] as Map : const {};
     final group = json['group'] is Map ? json['group'] as Map : const {};
-    final groupTeacher1 =
-        group['teacher1'] is Map ? group['teacher1'] as Map : const {};
-    final groupTeacher2 =
-        group['teacher2'] is Map ? group['teacher2'] as Map : const {};
+    final groupTeacher1 = group['teacher1'] is Map
+        ? group['teacher1'] as Map
+        : const {};
+    final groupTeacher2 = group['teacher2'] is Map
+        ? group['teacher2'] as Map
+        : const {};
     final style = json['style'] is Map ? json['style'] as Map : const {};
-    final groupStyle =
-        group['style'] is Map ? group['style'] as Map : const {};
+    final groupStyle = group['style'] is Map ? group['style'] as Map : const {};
     final name = (json['name'] ?? json['title'])?.toString();
     final styleName = (style['name'] ?? groupStyle['name'])?.toString();
     final groupName = (group['name'] ?? group['webHeader'])?.toString();
     final type = _int(json['type']) ?? 0;
-    final teacherName = _teacherName(teacher) ??
+    final teacherName =
+        _teacherName(teacher) ??
         _teacherName(teacher1) ??
         _teacherName(teacher2) ??
         _teacherName(groupTeacher1) ??
         _teacherName(groupTeacher2);
-    final groupTeacherName = _teacherShortName(groupTeacher1) ??
+    final groupTeacherName =
+        _teacherShortName(groupTeacher1) ??
         _teacherShortName(groupTeacher2) ??
         _teacherShortName(teacher1) ??
         _teacherShortName(teacher2) ??
@@ -76,8 +83,8 @@ class ScheduleItem {
       mainTeacherNames: mainTeacherNames,
       clientId: _int(json['clientId']) ?? _int(client['id']),
       clientName: (json['clientName'] ?? _personName(client))?.toString(),
-      clientDisplayName:
-          (json['clientDisplayName'] ?? _personShortName(client))?.toString(),
+      clientDisplayName: (json['clientDisplayName'] ?? _personShortName(client))
+          ?.toString(),
       startsAt: _date(json['startsAt'] ?? json['date']),
       endsAt: _date(json['endsAt']),
       isMine: json['isMine'] == true,
@@ -122,6 +129,8 @@ class ScheduleItem {
   final String? stickerName;
   final String? stickerColor;
   final String? changeText;
+  final bool isCancelled;
+  final ScheduleTransferOrigin? transferredFrom;
   final String? color;
   final bool? regular;
   final DateTime? dateEnd;
@@ -138,10 +147,13 @@ class ScheduleItem {
     String? teacherName,
     List<String>? mainTeacherNames,
     List<String>? substituteTeacherNames,
+    int? clientId,
     String? clientName,
     String? clientDisplayName,
     String? styleName,
     bool? isMine,
+    bool? isCancelled,
+    ScheduleTransferOrigin? transferredFrom,
     bool clearClientName = false,
     bool clearTeacherName = false,
     bool clearTeacherNames = false,
@@ -153,16 +165,14 @@ class ScheduleItem {
       type: type,
       title: title ?? this.title,
       hallName: hallName,
-      teacherName: clearTeacherName
-          ? null
-          : (teacherName ?? this.teacherName),
+      teacherName: clearTeacherName ? null : (teacherName ?? this.teacherName),
       mainTeacherNames: clearTeacherNames
           ? const []
           : (mainTeacherNames ?? this.mainTeacherNames),
       substituteTeacherNames: clearTeacherNames
           ? const []
           : (substituteTeacherNames ?? this.substituteTeacherNames),
-      clientId: clientId,
+      clientId: clientId ?? this.clientId,
       clientName: clearClientName ? null : (clientName ?? this.clientName),
       clientDisplayName: clearClientName
           ? null
@@ -180,6 +190,8 @@ class ScheduleItem {
       stickerName: stickerName ?? this.stickerName,
       stickerColor: stickerColor ?? this.stickerColor,
       changeText: clearChangeText ? null : (changeText ?? this.changeText),
+      isCancelled: isCancelled ?? this.isCancelled,
+      transferredFrom: transferredFrom ?? this.transferredFrom,
       color: color,
       regular: regular,
       dateEnd: dateEnd,
@@ -199,11 +211,9 @@ class ScheduleItem {
     );
   }
 
-  bool get isSampoSticker =>
-      stickerName?.trim().toLowerCase() == 'сампо';
+  bool get isSampoSticker => stickerName?.trim().toLowerCase() == 'сампо';
 
-  bool get isRentSticker =>
-      stickerName?.trim().toLowerCase() == 'аренда';
+  bool get isRentSticker => stickerName?.trim().toLowerCase() == 'аренда';
 
   static int? _int(Object? value) {
     if (value is int) return value;
@@ -263,4 +273,17 @@ class ScheduleItem {
     }
     return DateTime.tryParse('${value ?? ''}');
   }
+}
+
+/// The occurrence a transferred lesson came from, kept for its card note.
+class ScheduleTransferOrigin {
+  const ScheduleTransferOrigin({
+    required this.scheduleId,
+    this.minutesBegin,
+    this.hallName,
+  });
+
+  final String scheduleId;
+  final int? minutesBegin;
+  final String? hallName;
 }

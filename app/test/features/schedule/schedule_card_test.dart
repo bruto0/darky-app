@@ -1,3 +1,4 @@
+import 'package:dance/core/models/schedule_item.dart';
 import 'package:dance/core/ui/theme.dart';
 import 'package:dance/features/schedule/schedule_card.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,8 +12,9 @@ void main() {
     await initializeDateFormatting('ru_RU');
   });
 
-  testWidgets('group card shows title, level, hall, sticker and red change',
-      (tester) async {
+  testWidgets('group card shows title, level, hall, sticker and red change', (
+    tester,
+  ) async {
     final item = scheduleItem(
       id: 'g1',
       type: 0,
@@ -29,7 +31,9 @@ void main() {
       minutesEnd: 900,
     );
 
-    await tester.pumpWidget(testApp(ScheduleCard(item: item, clock: fixedClock())));
+    await tester.pumpWidget(
+      testApp(ScheduleCard(item: item, clock: fixedClock())),
+    );
 
     expect(find.text('Бачата База 2.0'), findsOneWidget);
     expect(find.text('Большой зал'), findsOneWidget);
@@ -42,53 +46,56 @@ void main() {
     expect(change.style?.color, AppPalette.light.red);
   });
 
-  testWidgets('dark theme stickers use accent text on a transparent background',
-      (tester) async {
-    final sampo = scheduleItem(
-      id: 'r-dark-sampo',
-      type: 2,
-      clientName: 'Анна Смирнова',
-      stickerName: 'САМПО',
-      hallName: 'Большой зал',
-      minutesBegin: 900,
-      minutesEnd: 960,
-    );
+  testWidgets(
+    'dark theme stickers use accent text on a transparent background',
+    (tester) async {
+      final sampo = scheduleItem(
+        id: 'r-dark-sampo',
+        type: 2,
+        clientName: 'Анна Смирнова',
+        stickerName: 'САМПО',
+        hallName: 'Большой зал',
+        minutesBegin: 900,
+        minutesEnd: 960,
+      );
 
-    await tester.pumpWidget(
-      testApp(ScheduleCard(item: sampo, clock: fixedClock()), dark: true),
-    );
+      await tester.pumpWidget(
+        testApp(ScheduleCard(item: sampo, clock: fixedClock()), dark: true),
+      );
 
-    final sampoText = tester.widget<Text>(find.text('САМПО'));
-    expect(sampoText.style?.color, const Color(0xFFE8BF3F));
-    final sampoChip = tester.widget<Container>(
-      find.byKey(const ValueKey('sticker-chip-сампо')),
-    );
-    expect((sampoChip.decoration as BoxDecoration).color, Colors.transparent);
+      final sampoText = tester.widget<Text>(find.text('САМПО'));
+      expect(sampoText.style?.color, const Color(0xFFE8BF3F));
+      final sampoChip = tester.widget<Container>(
+        find.byKey(const ValueKey('sticker-chip-сампо')),
+      );
+      expect((sampoChip.decoration as BoxDecoration).color, Colors.transparent);
 
-    final rent = scheduleItem(
-      id: 'r-dark-rent',
-      type: 2,
-      clientName: 'Пётр Петров',
-      stickerName: 'АРЕНДА',
-      hallName: 'Малый зал',
-      minutesBegin: 960,
-      minutesEnd: 1020,
-    );
+      final rent = scheduleItem(
+        id: 'r-dark-rent',
+        type: 2,
+        clientName: 'Пётр Петров',
+        stickerName: 'АРЕНДА',
+        hallName: 'Малый зал',
+        minutesBegin: 960,
+        minutesEnd: 1020,
+      );
 
-    await tester.pumpWidget(
-      testApp(ScheduleCard(item: rent, clock: fixedClock()), dark: true),
-    );
+      await tester.pumpWidget(
+        testApp(ScheduleCard(item: rent, clock: fixedClock()), dark: true),
+      );
 
-    final rentText = tester.widget<Text>(find.text('АРЕНДА'));
-    expect(rentText.style?.color, AppPalette.dark.pinkDeep);
-    final rentChip = tester.widget<Container>(
-      find.byKey(const ValueKey('sticker-chip-аренда')),
-    );
-    expect((rentChip.decoration as BoxDecoration).color, Colors.transparent);
-  });
+      final rentText = tester.widget<Text>(find.text('АРЕНДА'));
+      expect(rentText.style?.color, AppPalette.dark.pinkDeep);
+      final rentChip = tester.widget<Container>(
+        find.byKey(const ValueKey('sticker-chip-аренда')),
+      );
+      expect((rentChip.decoration as BoxDecoration).color, Colors.transparent);
+    },
+  );
 
-  testWidgets('group card shows only main teachers without a substitution',
-      (tester) async {
+  testWidgets('group card shows only main teachers without a substitution', (
+    tester,
+  ) async {
     final item = scheduleItem(
       id: 'g2',
       type: 0,
@@ -100,42 +107,47 @@ void main() {
       minutesEnd: 900,
     );
 
-    await tester.pumpWidget(testApp(ScheduleCard(item: item, clock: fixedClock())));
+    await tester.pumpWidget(
+      testApp(ScheduleCard(item: item, clock: fixedClock())),
+    );
 
     expect(find.text('Мария Иванова, Наталья Губина'), findsOneWidget);
     expect(find.textContaining('Замена'), findsNothing);
   });
 
-  testWidgets('own individual card shows client, teacher, hall and violet rail',
-      (tester) async {
-    final item = scheduleItem(
-      id: 'i1',
-      type: 1,
-      clientId: 255,
-      clientName: 'Анна Смирнова',
-      teacherName: 'Андрей Чистяков',
-      hallName: 'Средний зал',
-      minutesBegin: 720,
-      minutesEnd: 780,
-    );
+  testWidgets(
+    'own individual card shows client, teacher, hall and violet rail',
+    (tester) async {
+      final item = scheduleItem(
+        id: 'i1',
+        type: 1,
+        clientId: 255,
+        clientName: 'Анна Смирнова',
+        teacherName: 'Андрей Чистяков',
+        hallName: 'Средний зал',
+        minutesBegin: 720,
+        minutesEnd: 780,
+      );
 
-    await tester.pumpWidget(
-      testApp(ScheduleCard(item: item, clock: fixedClock(), clientId: 255)),
-    );
+      await tester.pumpWidget(
+        testApp(ScheduleCard(item: item, clock: fixedClock(), clientId: 255)),
+      );
 
-    expect(find.text('Анна Смирнова'), findsOneWidget);
-    expect(find.text('Ваш индив'), findsOneWidget);
-    expect(find.text('Андрей Чистяков'), findsOneWidget);
-    expect(find.text('Средний зал'), findsOneWidget);
-    expect(find.text('12:00'), findsOneWidget);
-    expect(
-      scheduleRailColor(item, AppPalette.light, isOwn: true),
-      AppPalette.light.violet,
-    );
-  });
+      expect(find.text('Анна Смирнова'), findsOneWidget);
+      expect(find.text('Ваш индив'), findsOneWidget);
+      expect(find.text('Андрей Чистяков'), findsOneWidget);
+      expect(find.text('Средний зал'), findsOneWidget);
+      expect(find.text('12:00'), findsOneWidget);
+      expect(
+        scheduleRailColor(item, AppPalette.light, isOwn: true),
+        AppPalette.light.violet,
+      );
+    },
+  );
 
-  testWidgets('own individual is detected by clientId even without isMine',
-      (tester) async {
+  testWidgets('own individual is detected by clientId even without isMine', (
+    tester,
+  ) async {
     final item = scheduleItem(
       id: 'i2',
       type: 1,
@@ -156,27 +168,32 @@ void main() {
     expect(find.text('Андрей Чистяков'), findsOneWidget);
   });
 
-  testWidgets('own individual without teacher does not crash or show a teacher',
-      (tester) async {
-    final item = scheduleItem(
-      id: 'i3',
-      type: 1,
-      isMine: true,
-      clientName: 'Анна Смирнова',
-      hallName: 'Малый зал',
-      minutesBegin: 720,
-      minutesEnd: 780,
-    );
+  testWidgets(
+    'own individual without teacher does not crash or show a teacher',
+    (tester) async {
+      final item = scheduleItem(
+        id: 'i3',
+        type: 1,
+        isMine: true,
+        clientName: 'Анна Смирнова',
+        hallName: 'Малый зал',
+        minutesBegin: 720,
+        minutesEnd: 780,
+      );
 
-    await tester.pumpWidget(testApp(ScheduleCard(item: item, clock: fixedClock())));
+      await tester.pumpWidget(
+        testApp(ScheduleCard(item: item, clock: fixedClock())),
+      );
 
-    expect(find.text('Анна Смирнова'), findsOneWidget);
-    expect(find.text('Малый зал'), findsOneWidget);
-    expect(find.byType(ScheduleCard), findsOneWidget);
-  });
+      expect(find.text('Анна Смирнова'), findsOneWidget);
+      expect(find.text('Малый зал'), findsOneWidget);
+      expect(find.byType(ScheduleCard), findsOneWidget);
+    },
+  );
 
-  testWidgets('foreign individual leaks no name, teacher, style or sticker',
-      (tester) async {
+  testWidgets('foreign individual leaks no name, teacher, style or sticker', (
+    tester,
+  ) async {
     final item = scheduleItem(
       id: 'i4',
       type: 1,
@@ -208,7 +225,9 @@ void main() {
     expect(isOwnScheduleItem(item, 255), isFalse);
   });
 
-  testWidgets('own rent shows tenant name, prefix and hall last', (tester) async {
+  testWidgets('own rent shows tenant name, prefix and hall last', (
+    tester,
+  ) async {
     final item = scheduleItem(
       id: 'r1',
       type: 2,
@@ -219,7 +238,9 @@ void main() {
       minutesEnd: 960,
     );
 
-    await tester.pumpWidget(testApp(ScheduleCard(item: item, clock: fixedClock())));
+    await tester.pumpWidget(
+      testApp(ScheduleCard(item: item, clock: fixedClock())),
+    );
 
     expect(find.text('аренда Анна Смирнова'), findsOneWidget);
     expect(find.text('Большой зал'), findsOneWidget);
@@ -257,8 +278,9 @@ void main() {
     );
   });
 
-  testWidgets('sampo rent replaces the first word and keeps hall last',
-      (tester) async {
+  testWidgets('sampo rent replaces the first word and keeps hall last', (
+    tester,
+  ) async {
     final item = scheduleItem(
       id: 'r3',
       type: 2,
@@ -284,8 +306,9 @@ void main() {
     );
   });
 
-  testWidgets('time falls back to startsAt/endsAt in branch time',
-      (tester) async {
+  testWidgets('time falls back to startsAt/endsAt in branch time', (
+    tester,
+  ) async {
     final item = scheduleItem(
       id: 'g2',
       type: 0,
@@ -295,7 +318,9 @@ void main() {
       endsAt: DateTime.utc(2026, 11, 19, 13, 30),
     );
 
-    await tester.pumpWidget(testApp(ScheduleCard(item: item, clock: fixedClock())));
+    await tester.pumpWidget(
+      testApp(ScheduleCard(item: item, clock: fixedClock())),
+    );
 
     expect(find.text('19:00'), findsOneWidget);
     expect(find.text('90 мин'), findsOneWidget);
@@ -313,9 +338,122 @@ void main() {
       endsAt: DateTime.utc(2026, 11, 19, 13),
     );
 
-    await tester.pumpWidget(testApp(ScheduleCard(item: item, clock: fixedClock())));
+    await tester.pumpWidget(
+      testApp(ScheduleCard(item: item, clock: fixedClock())),
+    );
 
     expect(find.text('10:00'), findsOneWidget);
     expect(find.text('19:00'), findsNothing);
+  });
+
+  testWidgets('cancelled lesson keeps its details and gets an inactive label', (
+    tester,
+  ) async {
+    final item = scheduleItem(
+      id: 'c1',
+      type: 0,
+      title: 'Бачата ледис',
+      hallName: 'Большой зал',
+      minutesBegin: 1200,
+      minutesEnd: 1260,
+      isCancelled: true,
+    );
+
+    await tester.pumpWidget(
+      testApp(ScheduleCard(item: item, clock: fixedClock())),
+    );
+
+    expect(find.text('Бачата ледис'), findsOneWidget);
+    expect(find.text('Отменено'), findsOneWidget);
+    expect(find.text('20:00'), findsOneWidget);
+    expect(find.text('60 мин'), findsOneWidget);
+    final inactive = tester.widget<Opacity>(
+      find.byKey(const ValueKey('schedule_inactive_c1')),
+    );
+    expect(inactive.opacity, lessThan(1));
+  });
+
+  testWidgets('transferred lesson shows its previous time and hall', (
+    tester,
+  ) async {
+    final item = scheduleItem(
+      id: 't1',
+      type: 0,
+      title: 'Растяжка',
+      hallName: 'Средний зал',
+      minutesBegin: 1140,
+      minutesEnd: 1200,
+      transferredFrom: const ScheduleTransferOrigin(
+        scheduleId: '1767',
+        minutesBegin: 1140,
+        hallName: 'Большой зал',
+      ),
+    );
+
+    await tester.pumpWidget(
+      testApp(ScheduleCard(item: item, clock: fixedClock())),
+    );
+
+    expect(find.text('Растяжка'), findsOneWidget);
+    expect(find.text('Перенесено с 19:00, Большой зал'), findsOneWidget);
+    expect(find.text('Отменено'), findsNothing);
+  });
+
+  testWidgets(
+    'transferred rent without tenant gets a fallback title and note',
+    (tester) async {
+      final item = scheduleItem(
+        id: 't2',
+        type: 2,
+        hallName: 'Малый',
+        stickerName: 'сампо',
+        minutesBegin: 1140,
+        minutesEnd: 1200,
+        transferredFrom: const ScheduleTransferOrigin(
+          scheduleId: '1740',
+          minutesBegin: 1080,
+          hallName: 'Большой зал',
+        ),
+      );
+
+      await tester.pumpWidget(
+        testApp(ScheduleCard(item: item, clock: fixedClock())),
+      );
+
+      expect(find.text('аренда'), findsOneWidget);
+      expect(find.text('САМПО'), findsOneWidget);
+      expect(find.text('Перенесено с 18:00, Большой зал'), findsOneWidget);
+    },
+  );
+
+  testWidgets('transferred foreign individual keeps privacy and shows note', (
+    tester,
+  ) async {
+    final item = scheduleItem(
+      id: 't3',
+      type: 1,
+      clientId: 999,
+      clientName: 'Пётр Петров',
+      teacherName: 'Секретный Преподаватель',
+      styleName: 'Приватная Бачата',
+      hallName: 'Малый зал',
+      minutesBegin: 1080,
+      minutesEnd: 1140,
+      transferredFrom: const ScheduleTransferOrigin(
+        scheduleId: '1524',
+        minutesBegin: 1140,
+        hallName: 'Средний зал',
+      ),
+    );
+
+    await tester.pumpWidget(
+      testApp(ScheduleCard(item: item, clock: fixedClock(), clientId: 255)),
+    );
+
+    expect(find.text('Индив'), findsOneWidget);
+    expect(find.text('Перенесено с 19:00, Средний зал'), findsOneWidget);
+    expect(find.textContaining('Пётр'), findsNothing);
+    expect(find.textContaining('Секретный'), findsNothing);
+    expect(find.textContaining('Приватная'), findsNothing);
   });
 }

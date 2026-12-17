@@ -55,6 +55,7 @@ class ScheduleCard extends StatelessWidget {
     final palette = context.palette;
     final isOwn = _isOwn;
     final rail = scheduleRailColor(item, palette, isOwn: isOwn);
+    final notice = _statusNotice(context, palette);
 
     final Widget card;
     if (item.isGroup) {
@@ -72,6 +73,7 @@ class ScheduleCard extends StatelessWidget {
         stickerName: item.stickerName,
         stickerColor: item.stickerColor,
         trailingIcon: Icons.groups_outlined,
+        notice: notice,
       );
     } else if (item.isIndividual) {
       if (isOwn) {
@@ -84,6 +86,7 @@ class ScheduleCard extends StatelessWidget {
           hall: item.hallName,
           kindLabel: 'Ваш индив',
           trailingIcon: Icons.person_outline,
+          notice: notice,
         );
       } else {
         card = _compactCard(
@@ -93,6 +96,7 @@ class ScheduleCard extends StatelessWidget {
           kind: 'Индив',
           kindColor: palette.ink2,
           hall: item.hallName,
+          notice: notice,
         );
       }
     } else if (item.isRent) {
@@ -105,6 +109,7 @@ class ScheduleCard extends StatelessWidget {
         stickerName: item.stickerName,
         stickerColor: item.stickerColor,
         trailingIcon: Icons.meeting_room_outlined,
+        notice: notice,
       );
     } else {
       // Unknown type: stay on the compact, privacy-safe side.
@@ -115,13 +120,21 @@ class ScheduleCard extends StatelessWidget {
         kind: 'занятие',
         kindColor: palette.ink2,
         hall: item.hallName,
+        notice: notice,
       );
     }
 
+    final Widget content = item.isCancelled
+        ? Opacity(
+            key: ValueKey<String>('schedule_inactive_${item.id}'),
+            opacity: 0.62,
+            child: card,
+          )
+        : card;
     return MergeSemantics(
       child: Container(
         key: ValueKey<String>('schedule_card_${item.id}'),
-        child: card,
+        child: content,
       ),
     );
   }
@@ -129,8 +142,8 @@ class ScheduleCard extends StatelessWidget {
   String _groupTitle(ScheduleItem item) {
     final base = item.title.trim().isEmpty
         ? (item.styleName?.trim().isNotEmpty ?? false
-            ? item.styleName!.trim()
-            : 'Групповое занятие')
+              ? item.styleName!.trim()
+              : 'Групповое занятие')
         : item.title.trim();
     final level = item.groupLevel?.trim();
     if (level == null || level.isEmpty) return base;
@@ -146,10 +159,12 @@ class ScheduleCard extends StatelessWidget {
   }
 
   String _rentTitle(ScheduleItem item) {
-    final tenant = _nonEmpty(item.clientDisplayName) ??
-        _nonEmpty(item.clientName);
+    final tenant =
+        _nonEmpty(item.clientDisplayName) ?? _nonEmpty(item.clientName);
     if (item.isSampoSticker || item.isRentSticker) {
-      return tenant ?? '';
+      // A transfer created from `newSchedule` has no client object, so keep
+      // the title meaningful even when the tenant name is unavailable.
+      return tenant ?? 'аренда';
     }
     return tenant == null ? 'аренда' : 'аренда $tenant';
   }
@@ -159,6 +174,77 @@ class ScheduleCard extends StatelessWidget {
     if (raw == null || raw.isEmpty) return null;
     if (raw.toLowerCase().startsWith('замена')) return raw;
     return 'Замена: $raw';
+  }
+
+  Widget? _statusNotice(BuildContext context, AppPalette palette) {
+    final transferNote = scheduleTransferNote(item);
+    if (!item.isCancelled && transferNote == null) return null;
+    final text = Theme.of(context).textTheme;
+    final parts = <Widget>[];
+    if (item.isCancelled) {
+      parts.add(
+        Container(
+          key: ValueKey<String>('schedule_cancelled_${item.id}'),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+          decoration: BoxDecoration(
+            color: palette.red.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(7),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.event_busy_outlined, size: 14, color: palette.red),
+              const SizedBox(width: 5),
+              Text(
+                'Отменено',
+                style: text.labelMedium?.copyWith(
+                  color: palette.red,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (transferNote != null) {
+      parts.add(
+        Row(
+          key: ValueKey<String>('schedule_transfer_${item.id}'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(
+                Icons.swap_horiz_outlined,
+                size: 15,
+                color: palette.violet,
+              ),
+            ),
+            const SizedBox(width: 5),
+            Expanded(
+              child: Text(
+                transferNote,
+                style: text.bodySmall?.copyWith(
+                  color: palette.violet,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var index = 0; index < parts.length; index++) ...[
+          if (index > 0) const SizedBox(height: 6),
+          parts[index],
+        ],
+      ],
+    );
   }
 
   Widget _fullCard(
@@ -175,6 +261,7 @@ class ScheduleCard extends StatelessWidget {
     String? stickerColor,
     String? kindLabel,
     IconData? trailingIcon,
+    Widget? notice,
   }) {
     final text = Theme.of(context).textTheme;
     final teacherText = _nonEmpty(teacher);
@@ -220,6 +307,7 @@ class ScheduleCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (notice != null) ...[notice, const SizedBox(height: 8)],
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -333,6 +421,7 @@ class ScheduleCard extends StatelessWidget {
     required String kind,
     required Color kindColor,
     String? hall,
+    Widget? notice,
   }) {
     final text = Theme.of(context).textTheme;
     final hallText = _nonEmpty(hall);
@@ -345,6 +434,7 @@ class ScheduleCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (notice != null) ...[notice, const SizedBox(height: 8)],
           Row(
             children: [
               SizedBox(
@@ -485,8 +575,8 @@ class _StickerChip extends StatelessWidget {
     final accent = _background();
     final foreground = isDark
         ? (label.toLowerCase().contains('сампо')
-            ? const Color(0xFFE8BF3F)
-            : palette.pinkDeep)
+              ? const Color(0xFFE8BF3F)
+              : palette.pinkDeep)
         : (accent == palette.yellow ? palette.ink : palette.ink2);
     return Container(
       key: ValueKey('sticker-chip-${label.toLowerCase()}'),
@@ -497,11 +587,8 @@ class _StickerChip extends StatelessWidget {
       ),
       child: Text(
         label.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: foreground,
-              fontSize: 9.5,
-              letterSpacing: 0.7,
-            ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: foreground, fontSize: 9.5, letterSpacing: 0.7),
       ),
     );
   }

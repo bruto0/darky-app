@@ -6,6 +6,7 @@ import 'package:dance/core/browser/browser_profile.dart';
 import 'package:dance/core/config/app_config.dart';
 import 'package:dance/core/data/widget_lk_repository.dart';
 import 'package:dance/core/network/api_client.dart';
+import 'package:dance/core/network/api_failure.dart';
 import 'package:dance/core/storage/session.dart';
 import 'package:dance/core/time/branch_clock.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,11 +19,19 @@ void main() {
   late Map<String, dynamic> lastBody;
   late Map<String, dynamic> lastVisitsBody;
   late Map<String, dynamic> scheduleBody;
+  late List<Map<String, dynamic>> scheduleItems;
+  late List<Map<String, dynamic>> scheduleStickerItems;
+  late List<Map<String, dynamic>> scheduleChangeItems;
+  late Map<String, dynamic>? changesOverride;
 
   final session = Session(
     clientId: 255,
     secret: 'demo-secret',
-    profile: const ClientProfile(id: 255, firstName: 'Анна', lastName: 'Смирнова'),
+    profile: const ClientProfile(
+      id: 255,
+      firstName: 'Анна',
+      lastName: 'Смирнова',
+    ),
     createdAt: DateTime.utc(2026, 11, 20),
   );
 
@@ -31,6 +40,49 @@ void main() {
     lastBody = {};
     lastVisitsBody = {};
     scheduleBody = {};
+    changesOverride = null;
+    scheduleItems = [
+      {
+        'id': 1,
+        'type': 1,
+        'minutesBegin': 600,
+        'minutesEnd': 660,
+        'hall': {'name': 'Средний'},
+        'teacher': {'name': 'Андрей', 'lastName': 'Чистяков'},
+        'client': {'id': 255, 'name': 'Анна', 'lastName': 'Смирнова'},
+      },
+      {
+        'id': 2,
+        'type': 1,
+        'minutesBegin': 700,
+        'minutesEnd': 760,
+        'hall': {'name': 'Малый'},
+        'client': {'id': 999, 'name': 'Другой', 'lastName': 'Клиент'},
+      },
+    ];
+    scheduleStickerItems = [
+      {
+        'schedule': {'id': 1},
+        'name': 'САМПО',
+        'color': 'FFD966',
+      },
+    ];
+    scheduleChangeItems = [
+      {
+        'schedule': {'id': 1},
+        'teacher': {'name': 'Игорь', 'lastName': 'Петров'},
+      },
+      {
+        'date': 1795046400,
+        'schedule': {
+          'id': 343,
+          'minutesBegin': 1140,
+          'group': {'id': 29},
+        },
+        'teacher': {'name': 'Виталий', 'lastName': 'Семьянов'},
+        'sourceTeacher': {'name': 'Диего', 'lastName': 'Кальдерон'},
+      },
+    ];
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final config = AppConfig(
       baseUrl: 'http://127.0.0.1:${server.port}',
@@ -54,8 +106,9 @@ void main() {
 
     server.listen((request) async {
       lastPath = request.uri.path;
-      lastBody = jsonDecode(await utf8.decoder.bind(request).join())
-          as Map<String, dynamic>;
+      lastBody = jsonDecode(
+        await utf8.decoder.bind(request).join(),
+      ) as Map<String, dynamic>;
       final path = request.uri.path;
       Object payload;
       if (path.endsWith('/accounts')) {
@@ -76,59 +129,16 @@ void main() {
         };
       } else if (path.endsWith('/widget_client_mobile/schedule')) {
         scheduleBody = lastBody;
-        payload = {
-          'total': 2,
-          'items': [
-            {
-              'id': 1,
-              'type': 1,
-              'minutesBegin': 600,
-              'minutesEnd': 660,
-              'hall': {'name': 'Средний'},
-              'teacher': {'name': 'Андрей', 'lastName': 'Чистяков'},
-              'client': {'id': 255, 'name': 'Анна', 'lastName': 'Смирнова'},
-            },
-            {
-              'id': 2,
-              'type': 1,
-              'minutesBegin': 700,
-              'minutesEnd': 760,
-              'hall': {'name': 'Малый'},
-              'client': {'id': 999, 'name': 'Другой', 'lastName': 'Клиент'},
-            },
-          ],
-        };
+        payload = {'total': scheduleItems.length, 'items': scheduleItems};
       } else if (path.endsWith('/widget_schedule/stickers')) {
         payload = {
-          'total': 1,
-          'items': [
-            {
-              'schedule': {'id': 1},
-              'name': 'САМПО',
-              'color': 'FFD966',
-            },
-          ],
+          'total': scheduleStickerItems.length,
+          'items': scheduleStickerItems,
         };
       } else if (path.endsWith('/widget_schedule/changes')) {
-        payload = {
-          'total': 2,
-          'items': [
-            {
-              'schedule': {'id': 1},
-              'teacher': {'name': 'Игорь', 'lastName': 'Петров'},
-            },
-            {
-              'date': 1795046400,
-              'schedule': {
-                'id': 343,
-                'minutesBegin': 1140,
-                'group': {'id': 29},
-              },
-              'teacher': {'name': 'Виталий', 'lastName': 'Семьянов'},
-              'sourceTeacher': {'name': 'Диего', 'lastName': 'Кальдерон'},
-            },
-          ],
-        };
+        payload =
+            changesOverride ??
+            {'total': scheduleChangeItems.length, 'items': scheduleChangeItems};
       } else if (path.endsWith('/visits')) {
         lastVisitsBody = lastBody;
         payload = {
@@ -209,7 +219,8 @@ void main() {
           ],
         };
       } else if (path.endsWith('/schedule') &&
-          path.contains('widget_client_lk')) {        payload = {
+          path.contains('widget_client_lk')) {
+        payload = {
           'total': 1,
           'items': [
             {
@@ -223,7 +234,9 @@ void main() {
           ],
         };
       } else if (path.endsWith('/barcode')) {
-        payload = {'barcode': base64Encode([1, 2, 3])};
+        payload = {
+          'barcode': base64Encode([1, 2, 3]),
+        };
       } else {
         payload = {'total': 0, 'items': []};
       }
@@ -342,5 +355,288 @@ void main() {
     final bytes = await repository.barcode(session);
 
     expect(bytes, [1, 2, 3]);
+  });
+
+  test('keeps a cancelled lesson in the list as an inactive item', () async {
+    scheduleItems = [
+      {
+        'id': 1,
+        'type': 0,
+        'name': 'Бачата ледис',
+        'minutesBegin': 600,
+        'minutesEnd': 660,
+        'hall': {'name': 'Большой зал'},
+      },
+      {
+        'id': 2,
+        'type': 0,
+        'name': 'Сальса',
+        'minutesBegin': 720,
+        'minutesEnd': 780,
+        'hall': {'name': 'Малый зал'},
+      },
+    ];
+    scheduleStickerItems = [];
+    scheduleChangeItems = [
+      {
+        'date': 1795046400,
+        'entity': 'cancel',
+        'schedule': {'id': 1},
+      },
+    ];
+
+    final items = await repository.schedule(session, DateTime(2026, 11, 19));
+
+    expect(items, hasLength(2));
+    expect(items.first.id, '1');
+    expect(items.first.title, 'Бачата ледис');
+    expect(items.first.minutesBegin, 600);
+    expect(items.first.isCancelled, isTrue);
+    expect(items.last.id, '2');
+    expect(items.last.isCancelled, isFalse);
+  });
+
+  test('does not apply a cancellation from another occurrence date', () async {
+    scheduleItems = [
+      {
+        'id': 1,
+        'type': 0,
+        'name': 'Бачата',
+        'minutesBegin': 600,
+        'minutesEnd': 660,
+      },
+    ];
+    scheduleStickerItems = [];
+    scheduleChangeItems = [
+      {
+        'date': 1795132800,
+        'entity': 'cancel',
+        'schedule': {'id': 1},
+      },
+    ];
+
+    final items = await repository.schedule(session, DateTime(2026, 11, 19));
+
+    expect(items, hasLength(1));
+    expect(items.single.isCancelled, isFalse);
+  });
+
+  test(
+    'transfer removes the source and deduplicates an existing target',
+    () async {
+      scheduleItems = [
+        {
+          'id': 10,
+          'type': 0,
+          'minutesBegin': 1080,
+          'minutesEnd': 1140,
+          'hall': {'name': 'Большой зал'},
+          'group': {
+            'style': {'name': 'Растяжка'},
+          },
+        },
+        {
+          'id': 11,
+          'type': 0,
+          'minutesBegin': 1140,
+          'minutesEnd': 1200,
+          'hall': {'name': 'Средний зал'},
+          'group': {
+            'style': {'name': 'Растяжка'},
+          },
+        },
+      ];
+      scheduleStickerItems = [
+        {
+          'schedule': {'id': 10},
+          'name': 'САМПО',
+          'color': 'FFFF00',
+        },
+        {
+          'schedule': {'id': 11},
+          'name': 'АРЕНДА',
+          'color': '111111',
+        },
+      ];
+      scheduleChangeItems = [
+        {
+          'date': 1795046400,
+          'entity': 'transfer',
+          'schedule': {
+            'id': 10,
+            'type': 0,
+            'minutesBegin': 1080,
+            'minutesEnd': 1140,
+            'hall': {'name': 'Большой зал'},
+            'group': {
+              'style': {'name': 'Растяжка'},
+            },
+          },
+          'newSchedule': {
+            'id': 11,
+            'type': 0,
+            'date': 1795046400,
+            'minutesBegin': 1140,
+            'minutesEnd': 1200,
+            'hall': {'name': 'Средний зал'},
+            'group': {
+              'style': {'name': 'Растяжка'},
+            },
+          },
+        },
+      ];
+
+      final items = await repository.schedule(session, DateTime(2026, 11, 19));
+
+      expect(items, hasLength(1));
+      final target = items.single;
+      expect(target.id, '11');
+      expect(target.minutesBegin, 1140);
+      expect(target.hallName, 'Средний зал');
+      expect(target.transferredFrom?.scheduleId, '10');
+      expect(target.transferredFrom?.minutesBegin, 1080);
+      expect(target.transferredFrom?.hallName, 'Большой зал');
+      expect(target.isCancelled, isFalse);
+      // The target has its own sticker; it must win over the source's sticker.
+      expect(target.stickerName, 'АРЕНДА');
+      expect(target.stickerColor, '111111');
+    },
+  );
+
+  test(
+    'transfer adds a missing target from newSchedule and keeps ownership',
+    () async {
+      scheduleItems = [
+        {
+          'id': 20,
+          'type': 1,
+          'minutesBegin': 1140,
+          'minutesEnd': 1200,
+          'hall': {'name': 'Средний'},
+          'teacher': {'name': 'Андрей', 'lastName': 'Чистяков'},
+          'style': {'name': 'Бачата'},
+          'client': {'id': 255, 'name': 'Анна', 'lastName': 'Смирнова'},
+        },
+        {
+          'id': 99,
+          'type': 0,
+          'name': 'Сальса',
+          'minutesBegin': 1110,
+          'minutesEnd': 1170,
+          'hall': {'name': 'Большой зал'},
+        },
+      ];
+      scheduleStickerItems = [
+        {
+          'schedule': {'id': 20},
+          'name': 'ИНДИВ',
+          'color': '9900FF',
+        },
+      ];
+      scheduleChangeItems = [
+        {
+          'date': 1795046400,
+          'entity': 'transfer',
+          'schedule': {
+            'id': 20,
+            'type': 1,
+            'minutesBegin': 1140,
+            'minutesEnd': 1200,
+            'hall': {'name': 'Средний'},
+          },
+          'newSchedule': {
+            'id': 21,
+            'type': 1,
+            'date': 1795046400,
+            'minutesBegin': 1080,
+            'minutesEnd': 1140,
+            'hall': {'name': 'Малый'},
+            'teacher': {'name': 'Андрей', 'lastName': 'Чистяков'},
+            'style': {'name': 'Бачата'},
+          },
+        },
+      ];
+
+      final items = await repository.schedule(session, DateTime(2026, 11, 19));
+
+      expect(items.map((item) => item.id), ['21', '99']);
+      final target = items.first;
+      expect(target.minutesBegin, 1080);
+      expect(target.hallName, 'Малый');
+      expect(target.title, 'Бачата');
+      expect(target.teacherName, 'Андрей Чистяков');
+      expect(target.isMine, isTrue);
+      expect(target.isCancelled, isFalse);
+      expect(target.transferredFrom?.scheduleId, '20');
+      expect(target.transferredFrom?.minutesBegin, 1140);
+      expect(target.transferredFrom?.hallName, 'Средний');
+      expect(target.stickerName, 'ИНДИВ');
+      expect(target.stickerColor, '9900FF');
+    },
+  );
+
+  test(
+    'transfer target from newSchedule is sanitized for a foreign client',
+    () async {
+      scheduleItems = [
+        {
+          'id': 30,
+          'type': 1,
+          'minutesBegin': 1140,
+          'minutesEnd': 1200,
+          'hall': {'name': 'Средний'},
+          'client': {'id': 999, 'name': 'Пётр', 'lastName': 'Петров'},
+        },
+      ];
+      scheduleStickerItems = [];
+      scheduleChangeItems = [
+        {
+          'date': 1795046400,
+          'entity': 'transfer',
+          'schedule': {'id': 30, 'type': 1, 'minutesBegin': 1140},
+          'newSchedule': {
+            'id': 31,
+            'type': 1,
+            'date': 1795046400,
+            'minutesBegin': 1080,
+            'minutesEnd': 1140,
+            'hall': {'name': 'Малый'},
+            'teacher': {'name': 'Секретный', 'lastName': 'Преподаватель'},
+            'style': {'name': 'Приватная Бачата'},
+          },
+        },
+      ];
+
+      final items = await repository.schedule(session, DateTime(2026, 11, 19));
+
+      expect(items, hasLength(1));
+      final target = items.single;
+      expect(target.id, '31');
+      expect(target.isMine, isFalse);
+      expect(target.title, 'индив');
+      expect(target.teacherName, isNull);
+      expect(target.styleName, isNull);
+      expect(target.clientName, isNull);
+      expect(target.transferredFrom?.scheduleId, '30');
+      expect(target.minutesBegin, 1080);
+    },
+  );
+
+  test('schedule fails when the changes endpoint fails', () async {
+    changesOverride = {
+      'success': false,
+      'message': 'Сервис изменений временно не работает',
+    };
+
+    await expectLater(
+      repository.schedule(session, DateTime(2026, 11, 19)),
+      throwsA(
+        isA<VendorFailure>().having(
+          (error) => error.message,
+          'message',
+          'Сервис изменений временно не работает',
+        ),
+      ),
+    );
   });
 }
