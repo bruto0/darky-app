@@ -34,7 +34,7 @@ ScheduleItem scheduleItem({
   String? changeText,
   String? typeTitle,
   bool isCancelled = false,
-  ScheduleTransferOrigin? transferredFrom,
+  ScheduleTransferTarget? transferredTo,
 }) {
   return ScheduleItem(
     id: id,
@@ -59,7 +59,7 @@ ScheduleItem scheduleItem({
     changeText: changeText,
     typeTitle: typeTitle,
     isCancelled: isCancelled,
-    transferredFrom: transferredFrom,
+    transferredTo: transferredTo,
   );
 }
 

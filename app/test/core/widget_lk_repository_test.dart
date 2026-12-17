@@ -422,7 +422,7 @@ void main() {
   });
 
   test(
-    'transfer removes the source and deduplicates an existing target',
+    'transfer marks the source and leaves an existing target untouched',
     () async {
       scheduleItems = [
         {
@@ -488,121 +488,141 @@ void main() {
 
       final items = await repository.schedule(session, DateTime(2026, 11, 19));
 
-      expect(items, hasLength(1));
-      final target = items.single;
+      expect(items, hasLength(2));
+      final source = items.first;
+      expect(source.id, '10');
+      expect(source.minutesBegin, 1080);
+      expect(source.hallName, 'Большой зал');
+      expect(source.isTransferred, isTrue);
+      expect(source.isCancelled, isFalse);
+      expect(source.isInactive, isTrue);
+      expect(source.transferredTo?.targetId, '11');
+      expect(source.transferredTo?.date, DateTime.utc(2026, 11, 19));
+      expect(source.transferredTo?.minutesBegin, 1140);
+      expect(source.stickerName, 'САМПО');
+      expect(source.stickerColor, 'FFFF00');
+
+      final target = items.last;
       expect(target.id, '11');
       expect(target.minutesBegin, 1140);
       expect(target.hallName, 'Средний зал');
-      expect(target.transferredFrom?.scheduleId, '10');
-      expect(target.transferredFrom?.minutesBegin, 1080);
-      expect(target.transferredFrom?.hallName, 'Большой зал');
+      expect(target.isTransferred, isFalse);
       expect(target.isCancelled, isFalse);
-      // The target has its own sticker; it must win over the source's sticker.
+      expect(target.isInactive, isFalse);
       expect(target.stickerName, 'АРЕНДА');
       expect(target.stickerColor, '111111');
     },
   );
 
   test(
-    'transfer adds a missing target from newSchedule and keeps ownership',
+    'transfer does not synthesize a target missing from the current items',
     () async {
       scheduleItems = [
         {
-          'id': 20,
-          'type': 1,
-          'minutesBegin': 1140,
-          'minutesEnd': 1200,
-          'hall': {'name': 'Средний'},
-          'teacher': {'name': 'Андрей', 'lastName': 'Чистяков'},
-          'style': {'name': 'Бачата'},
-          'client': {'id': 255, 'name': 'Анна', 'lastName': 'Смирнова'},
+          'id': 1740,
+          'type': 2,
+          'minutesBegin': 1080,
+          'minutesEnd': 1140,
+          'hall': {'name': 'Большой зал'},
+          'regular': true,
+          'day': 1,
+          'client': {'id': 159},
         },
         {
-          'id': 99,
-          'type': 0,
-          'name': 'Сальса',
-          'minutesBegin': 1110,
-          'minutesEnd': 1170,
-          'hall': {'name': 'Большой зал'},
+          'id': 1985,
+          'type': 2,
+          'minutesBegin': 1140,
+          'minutesEnd': 1200,
+          'hall': {'name': 'Малый'},
+          'regular': false,
+          'date': 1795046400,
+          'client': {'id': 255},
         },
       ];
       scheduleStickerItems = [
         {
-          'schedule': {'id': 20},
-          'name': 'ИНДИВ',
-          'color': '9900FF',
+          'schedule': {'id': 1740},
+          'name': 'сампо',
+          'color': 'FFFF00',
+        },
+        {
+          'schedule': {'id': 1985},
+          'name': 'сампо',
+          'color': 'FFD966',
         },
       ];
       scheduleChangeItems = [
         {
+          'id': 94,
           'date': 1795046400,
           'entity': 'transfer',
           'schedule': {
-            'id': 20,
-            'type': 1,
-            'minutesBegin': 1140,
-            'minutesEnd': 1200,
-            'hall': {'name': 'Средний'},
-          },
-          'newSchedule': {
-            'id': 21,
-            'type': 1,
-            'date': 1795046400,
+            'id': 1740,
+            'type': 2,
             'minutesBegin': 1080,
             'minutesEnd': 1140,
+            'hall': {'name': 'Большой зал'},
+          },
+          'newSchedule': {
+            'id': 1938,
+            'type': 2,
+            'date': 1795046400,
+            'minutesBegin': 1140,
+            'minutesEnd': 1200,
             'hall': {'name': 'Малый'},
-            'teacher': {'name': 'Андрей', 'lastName': 'Чистяков'},
-            'style': {'name': 'Бачата'},
+            'client': {'id': 999, 'name': 'Не показывать'},
           },
         },
       ];
 
       final items = await repository.schedule(session, DateTime(2026, 11, 19));
 
-      expect(items.map((item) => item.id), ['21', '99']);
-      final target = items.first;
-      expect(target.minutesBegin, 1080);
-      expect(target.hallName, 'Малый');
-      expect(target.title, 'Бачата');
-      expect(target.teacherName, 'Андрей Чистяков');
-      expect(target.isMine, isTrue);
-      expect(target.isCancelled, isFalse);
-      expect(target.transferredFrom?.scheduleId, '20');
-      expect(target.transferredFrom?.minutesBegin, 1140);
-      expect(target.transferredFrom?.hallName, 'Средний');
-      expect(target.stickerName, 'ИНДИВ');
-      expect(target.stickerColor, '9900FF');
+      expect(items.map((item) => item.id), ['1740', '1985']);
+      expect(items.where((item) => item.id == '1938'), isEmpty);
+
+      final source = items.first;
+      expect(source.minutesBegin, 1080);
+      expect(source.minutesEnd, 1140);
+      expect(source.hallName, 'Большой зал');
+      expect(source.isTransferred, isTrue);
+      expect(source.isInactive, isTrue);
+      expect(source.isCancelled, isFalse);
+      expect(source.transferredTo?.targetId, '1938');
+      expect(source.transferredTo?.date, DateTime.utc(2026, 11, 19));
+      expect(source.transferredTo?.minutesBegin, 1140);
+      expect(source.stickerName, 'сампо');
+      expect(source.stickerColor, 'FFFF00');
+      expect(source.clientId, 159);
+      expect(source.isMine, isFalse);
+
+      final existingRental = items.last;
+      expect(existingRental.minutesBegin, 1140);
+      expect(existingRental.hallName, 'Малый');
+      expect(existingRental.isTransferred, isFalse);
+      expect(existingRental.isInactive, isFalse);
+      expect(existingRental.stickerName, 'сампо');
+      expect(existingRental.stickerColor, 'FFD966');
     },
   );
 
   test(
-    'transfer target from newSchedule is sanitized for a foreign client',
+    'transfer from another occurrence date does not mark the source',
     () async {
       scheduleItems = [
-        {
-          'id': 30,
-          'type': 1,
-          'minutesBegin': 1140,
-          'minutesEnd': 1200,
-          'hall': {'name': 'Средний'},
-          'client': {'id': 999, 'name': 'Пётр', 'lastName': 'Петров'},
-        },
+        {'id': 30, 'type': 0, 'minutesBegin': 600, 'minutesEnd': 660},
       ];
       scheduleStickerItems = [];
       scheduleChangeItems = [
         {
-          'date': 1795046400,
+          'date': 1795132800,
           'entity': 'transfer',
-          'schedule': {'id': 30, 'type': 1, 'minutesBegin': 1140},
+          'schedule': {'id': 30},
           'newSchedule': {
             'id': 31,
-            'type': 1,
-            'date': 1795046400,
-            'minutesBegin': 1080,
-            'minutesEnd': 1140,
-            'hall': {'name': 'Малый'},
-            'teacher': {'name': 'Секретный', 'lastName': 'Преподаватель'},
-            'style': {'name': 'Приватная Бачата'},
+            'type': 0,
+            'date': 1795132800,
+            'minutesBegin': 600,
+            'minutesEnd': 660,
           },
         },
       ];
@@ -610,15 +630,9 @@ void main() {
       final items = await repository.schedule(session, DateTime(2026, 11, 19));
 
       expect(items, hasLength(1));
-      final target = items.single;
-      expect(target.id, '31');
-      expect(target.isMine, isFalse);
-      expect(target.title, 'индив');
-      expect(target.teacherName, isNull);
-      expect(target.styleName, isNull);
-      expect(target.clientName, isNull);
-      expect(target.transferredFrom?.scheduleId, '30');
-      expect(target.minutesBegin, 1080);
+      expect(items.single.id, '30');
+      expect(items.single.isTransferred, isFalse);
+      expect(items.single.isInactive, isFalse);
     },
   );
 

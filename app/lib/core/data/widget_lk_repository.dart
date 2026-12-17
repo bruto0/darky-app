@@ -84,7 +84,7 @@ class WidgetLkRepository {
     final changes = <_ScheduleOccurrence, String>{};
     final substitutes = <_ScheduleOccurrence, List<String>>{};
     final cancellations = <_ScheduleOccurrence>{};
-    final transfers = <_ScheduleOccurrence, _ScheduleTransfer>{};
+    final transfers = <_ScheduleOccurrence, ScheduleTransferTarget>{};
 
     Future<void> loadStickers() async {
       try {
@@ -140,21 +140,11 @@ class WidgetLkRepository {
           cancellations.add(occurrence);
         } else if (entity == 'transfer') {
           final newSchedule = item['newSchedule'];
-          if (newSchedule is! Map) continue;
-          final target = ScheduleItem.fromJson(
-            Map<String, dynamic>.from(newSchedule),
-          );
-          if (target.id.isEmpty) continue;
-          final rawSource = item['schedule'];
-          final sourceSchedule = rawSource is Map
-              ? ScheduleItem.fromJson(Map<String, dynamic>.from(rawSource))
-              : null;
-          transfers[occurrence] = _ScheduleTransfer(
-            source: occurrence,
-            sourceSchedule: sourceSchedule,
-            targetId: target.id,
-            targetDay: _utcOccurrenceDate(newSchedule['date']) ?? day,
-            target: target,
+          final target = newSchedule is Map ? newSchedule : const {};
+          transfers[occurrence] = ScheduleTransferTarget(
+            targetId: target['id']?.toString(),
+            date: _utcOccurrenceDate(target['date']),
+            minutesBegin: _int(target['minutesBegin']),
           );
         }
       }
@@ -171,82 +161,32 @@ class WidgetLkRepository {
     );
   }
 
-  /// Applies cancellations/transfers to an already decorated day list.
+  /// Marks schedule items with changes, using the same rules as the widget.
   ///
-  /// Activity and changes are joined by `(schedule.id, occurrence date)`:
-  /// the same recurring lesson on another day must not be changed. Cancelled
-  /// entries stay in place as inactive cards, while a transferred source is
-  /// removed and replaced by its target (the existing entry or `newSchedule`).
+  /// The timetable `items` are authoritative: changes never add, remove or
+  /// move lessons. They join to an existing item by `(schedule.id, occurrence
+  /// date)`. Both a cancelled source and a transferred source stay in place
+  /// as inactive cards. A target already present in `items` remains an
+  /// ordinary item; a missing target is not synthesized from `newSchedule`.
   List<ScheduleItem> _applyScheduleChanges(
     List<ScheduleItem> items,
     _ScheduleExtras extras,
     DateTime requestedDay,
   ) {
-    final byOccurrence = <_ScheduleOccurrence, ScheduleItem>{
-      for (final item in items)
-        _ScheduleOccurrence(item.id, requestedDay): item,
-    };
-    final transferredSources = extras.transfers.keys.toSet();
-    final result = <_ScheduleOccurrence, ScheduleItem>{};
-    for (final entry in byOccurrence.entries) {
-      if (transferredSources.contains(entry.key)) continue;
-      result[entry.key] = extras.cancellations.contains(entry.key)
-          ? entry.value.copyWith(isCancelled: true)
-          : entry.value;
-    }
-
-    for (final transfer in extras.transfers.values) {
-      if (!_isSameUtcDay(transfer.source.day, requestedDay)) continue;
-      if (!_isSameUtcDay(transfer.targetDay, requestedDay)) continue;
-      var source = byOccurrence[transfer.source];
-      if (source == null && transfer.sourceSchedule != null) {
-        source = _applyExtras(
-          transfer.sourceSchedule!,
-          extras,
-          transfer.source,
-        );
+    final result = <ScheduleItem>[];
+    for (final item in items) {
+      final occurrence = _ScheduleOccurrence(item.id, requestedDay);
+      var marked = item;
+      if (extras.cancellations.contains(occurrence)) {
+        marked = marked.copyWith(isCancelled: true);
       }
-      if (source == null) continue;
-
-      final targetKey = _ScheduleOccurrence(
-        transfer.targetId,
-        transfer.targetDay,
-      );
-      var target = result[targetKey];
-      if (target == null) {
-        // The target may itself have been transferred further: it is an
-        // intermediate state and should not be added to the final list.
-        if (transferredSources.contains(targetKey)) continue;
-        final newSchedule = transfer.target;
-        if (newSchedule == null) continue;
-        target = _applyExtras(newSchedule, extras, targetKey);
-        if (extras.cancellations.contains(targetKey)) {
-          target = target.copyWith(isCancelled: true);
-        }
+      final transfer = extras.transfers[occurrence];
+      if (transfer != null) {
+        marked = marked.copyWith(transferredTo: transfer);
       }
-      result[targetKey] = _withTransferOrigin(target, source);
+      result.add(marked);
     }
-    return result.values.toList();
-  }
-
-  ScheduleItem _withTransferOrigin(ScheduleItem target, ScheduleItem source) {
-    var item = target.copyWith(
-      // `newSchedule` carries no `client` object. Reuse the source's id only
-      // to decide ownership; the regular sanitizer still hides foreign data.
-      clientId: target.clientId ?? source.clientId,
-      transferredFrom: ScheduleTransferOrigin(
-        scheduleId: source.id,
-        minutesBegin: source.minutesBegin,
-        hallName: source.hallName,
-      ),
-    );
-    if (item.stickerName == null && source.stickerName != null) {
-      item = item.copyWith(
-        stickerName: source.stickerName,
-        stickerColor: source.stickerColor,
-      );
-    }
-    return item;
+    return result;
   }
 
   ScheduleItem _applyExtras(
@@ -425,9 +365,6 @@ class WidgetLkRepository {
     final utc = parsed.toUtc();
     return DateTime.utc(utc.year, utc.month, utc.day);
   }
-
-  bool _isSameUtcDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
 
   DateTime? _utcEpoch(Object? value) {
     if (value is num) {
@@ -632,22 +569,6 @@ class _ScheduleOccurrence {
   int get hashCode => Object.hash(id, day);
 }
 
-class _ScheduleTransfer {
-  const _ScheduleTransfer({
-    required this.source,
-    required this.sourceSchedule,
-    required this.targetId,
-    required this.targetDay,
-    required this.target,
-  });
-
-  final _ScheduleOccurrence source;
-  final ScheduleItem? sourceSchedule;
-  final String targetId;
-  final DateTime targetDay;
-  final ScheduleItem? target;
-}
-
 class _ScheduleExtras {
   const _ScheduleExtras({
     required this.stickers,
@@ -663,5 +584,5 @@ class _ScheduleExtras {
   final Map<_ScheduleOccurrence, String> changes;
   final Map<_ScheduleOccurrence, List<String>> substitutes;
   final Set<_ScheduleOccurrence> cancellations;
-  final Map<_ScheduleOccurrence, _ScheduleTransfer> transfers;
+  final Map<_ScheduleOccurrence, ScheduleTransferTarget> transfers;
 }

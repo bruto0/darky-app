@@ -124,7 +124,7 @@ class ScheduleCard extends StatelessWidget {
       );
     }
 
-    final Widget content = item.isCancelled
+    final Widget content = item.isInactive
         ? Opacity(
             key: ValueKey<String>('schedule_inactive_${item.id}'),
             opacity: 0.62,
@@ -162,9 +162,7 @@ class ScheduleCard extends StatelessWidget {
     final tenant =
         _nonEmpty(item.clientDisplayName) ?? _nonEmpty(item.clientName);
     if (item.isSampoSticker || item.isRentSticker) {
-      // A transfer created from `newSchedule` has no client object, so keep
-      // the title meaningful even when the tenant name is unavailable.
-      return tenant ?? 'аренда';
+      return tenant ?? '';
     }
     return tenant == null ? 'аренда' : 'аренда $tenant';
   }
@@ -177,72 +175,57 @@ class ScheduleCard extends StatelessWidget {
   }
 
   Widget? _statusNotice(BuildContext context, AppPalette palette) {
-    final transferNote = scheduleTransferNote(item);
-    if (!item.isCancelled && transferNote == null) return null;
     final text = Theme.of(context).textTheme;
-    final parts = <Widget>[];
+    // Footer priority in the vendor widget: a cancellation wins over a
+    // transfer label when both records exist for the same occurrence.
     if (item.isCancelled) {
-      parts.add(
-        Container(
-          key: ValueKey<String>('schedule_cancelled_${item.id}'),
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-          decoration: BoxDecoration(
-            color: palette.red.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(7),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.event_busy_outlined, size: 14, color: palette.red),
-              const SizedBox(width: 5),
-              Text(
-                'Отменено',
-                style: text.labelMedium?.copyWith(
-                  color: palette.red,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
+      return Container(
+        key: ValueKey<String>('schedule_cancelled_${item.id}'),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+        decoration: BoxDecoration(
+          color: palette.red.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(7),
         ),
-      );
-    }
-    if (transferNote != null) {
-      parts.add(
-        Row(
-          key: ValueKey<String>('schedule_transfer_${item.id}'),
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: Icon(
-                Icons.swap_horiz_outlined,
-                size: 15,
-                color: palette.violet,
-              ),
-            ),
+            Icon(Icons.event_busy_outlined, size: 14, color: palette.red),
             const SizedBox(width: 5),
-            Expanded(
-              child: Text(
-                transferNote,
-                style: text.bodySmall?.copyWith(
-                  color: palette.violet,
-                  fontWeight: FontWeight.w600,
-                ),
+            Text(
+              'Отменено',
+              style: text.labelMedium?.copyWith(
+                color: palette.red,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
         ),
       );
     }
-    return Column(
+    final transferNote = scheduleTransferNote(item, clock);
+    if (transferNote == null) return null;
+    return Row(
+      key: ValueKey<String>('schedule_transfer_${item.id}'),
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
       children: [
-        for (var index = 0; index < parts.length; index++) ...[
-          if (index > 0) const SizedBox(height: 6),
-          parts[index],
-        ],
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(
+            Icons.swap_horiz_outlined,
+            size: 15,
+            color: palette.violet,
+          ),
+        ),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Text(
+            transferNote,
+            style: text.bodySmall?.copyWith(
+              color: palette.violet,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
       ],
     );
   }

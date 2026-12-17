@@ -24,7 +24,7 @@ class ScheduleItem {
     this.stickerColor,
     this.changeText,
     this.isCancelled = false,
-    this.transferredFrom,
+    this.transferredTo,
     this.color,
     this.regular,
     this.dateEnd,
@@ -130,7 +130,7 @@ class ScheduleItem {
   final String? stickerColor;
   final String? changeText;
   final bool isCancelled;
-  final ScheduleTransferOrigin? transferredFrom;
+  final ScheduleTransferTarget? transferredTo;
   final String? color;
   final bool? regular;
   final DateTime? dateEnd;
@@ -138,6 +138,8 @@ class ScheduleItem {
   bool get isGroup => type == 0;
   bool get isIndividual => type == 1;
   bool get isRent => type == 2;
+  bool get isTransferred => transferredTo != null;
+  bool get isInactive => isCancelled || isTransferred;
 
   ScheduleItem copyWith({
     String? title,
@@ -153,7 +155,7 @@ class ScheduleItem {
     String? styleName,
     bool? isMine,
     bool? isCancelled,
-    ScheduleTransferOrigin? transferredFrom,
+    ScheduleTransferTarget? transferredTo,
     bool clearClientName = false,
     bool clearTeacherName = false,
     bool clearTeacherNames = false,
@@ -191,7 +193,7 @@ class ScheduleItem {
       stickerColor: stickerColor ?? this.stickerColor,
       changeText: clearChangeText ? null : (changeText ?? this.changeText),
       isCancelled: isCancelled ?? this.isCancelled,
-      transferredFrom: transferredFrom ?? this.transferredFrom,
+      transferredTo: transferredTo ?? this.transferredTo,
       color: color,
       regular: regular,
       dateEnd: dateEnd,
@@ -275,15 +277,14 @@ class ScheduleItem {
   }
 }
 
-/// The occurrence a transferred lesson came from, kept for its card note.
-class ScheduleTransferOrigin {
-  const ScheduleTransferOrigin({
-    required this.scheduleId,
-    this.minutesBegin,
-    this.hallName,
-  });
+/// The target of a transfer, as reported by `widget_schedule/changes`.
+///
+/// It is only a note on the source card. The schedule's own `items` remain
+/// authoritative, so a target that is absent there must not be recreated.
+class ScheduleTransferTarget {
+  const ScheduleTransferTarget({this.targetId, this.date, this.minutesBegin});
 
-  final String scheduleId;
+  final String? targetId;
+  final DateTime? date;
   final int? minutesBegin;
-  final String? hallName;
 }

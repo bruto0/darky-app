@@ -72,20 +72,21 @@ String? scheduleDurationText(ScheduleItem item) {
   return minutes == null ? null : '$minutes мин';
 }
 
-/// Note for a moved lesson: `Перенесено с 18:00, Большой зал`.
-String? scheduleTransferNote(ScheduleItem item) {
-  final origin = item.transferredFrom;
-  if (origin == null) return null;
-  final time = origin.minutesBegin == null
+/// Note on a moved lesson's source card: `Перенос на 21 декабря 19:00`.
+///
+/// Like the widget, this describes the target saved in the transfer record,
+/// even when that target is no longer present in the timetable.
+String? scheduleTransferNote(ScheduleItem item, BranchClock clock) {
+  final target = item.transferredTo;
+  if (target == null) return null;
+  final date = target.date == null
       ? null
-      : formatMinutesOfDay(origin.minutesBegin!);
-  final hall = origin.hallName?.trim();
-  final hasHall = hall != null && hall.isNotEmpty;
-  if (time != null) {
-    return 'Перенесено с $time${hasHall ? ', $hall' : ''}';
-  }
-  if (hasHall) return 'Перенесено из зала «$hall»';
-  return 'Перенесено';
+      : _formatDay(clock.branchDate(target.date!), clock);
+  final time = target.minutesBegin == null
+      ? null
+      : formatMinutesOfDay(target.minutesBegin!);
+  final destination = [date, time].whereType<String>().join(' ');
+  return destination.isEmpty ? 'Перенос' : 'Перенос на $destination';
 }
 
 /// Branch-local header date: `Сегодня, 19 ноября` or `19 ноября`.

@@ -373,20 +373,21 @@ void main() {
     expect(inactive.opacity, lessThan(1));
   });
 
-  testWidgets('transferred lesson shows its previous time and hall', (
+  testWidgets('transferred source stays in place as an inactive card', (
     tester,
   ) async {
     final item = scheduleItem(
-      id: 't1',
-      type: 0,
-      title: 'Растяжка',
-      hallName: 'Средний зал',
-      minutesBegin: 1140,
-      minutesEnd: 1200,
-      transferredFrom: const ScheduleTransferOrigin(
-        scheduleId: '1767',
+      id: '1740',
+      type: 2,
+      clientName: 'Анна Смирнова',
+      stickerName: 'сампо',
+      hallName: 'Большой зал',
+      minutesBegin: 1080,
+      minutesEnd: 1140,
+      transferredTo: ScheduleTransferTarget(
+        targetId: '1938',
+        date: DateTime.utc(2026, 12, 21),
         minutesBegin: 1140,
-        hallName: 'Большой зал',
       ),
     );
 
@@ -394,25 +395,31 @@ void main() {
       testApp(ScheduleCard(item: item, clock: fixedClock())),
     );
 
-    expect(find.text('Растяжка'), findsOneWidget);
-    expect(find.text('Перенесено с 19:00, Большой зал'), findsOneWidget);
+    expect(find.text('Анна Смирнова'), findsOneWidget);
+    expect(find.text('18:00'), findsOneWidget);
+    expect(find.text('Большой зал'), findsOneWidget);
+    expect(find.text('Перенос на 21 декабря 19:00'), findsOneWidget);
     expect(find.text('Отменено'), findsNothing);
+    final inactive = tester.widget<Opacity>(
+      find.byKey(const ValueKey('schedule_inactive_1740')),
+    );
+    expect(inactive.opacity, lessThan(1));
   });
 
   testWidgets(
-    'transferred rent without tenant gets a fallback title and note',
+    'cancellation label wins over a transfer label on the same card',
     (tester) async {
       final item = scheduleItem(
-        id: 't2',
-        type: 2,
-        hallName: 'Малый',
-        stickerName: 'сампо',
-        minutesBegin: 1140,
-        minutesEnd: 1200,
-        transferredFrom: const ScheduleTransferOrigin(
-          scheduleId: '1740',
-          minutesBegin: 1080,
-          hallName: 'Большой зал',
+        id: 'c2',
+        type: 0,
+        title: 'Бачата',
+        minutesBegin: 1080,
+        minutesEnd: 1140,
+        isCancelled: true,
+        transferredTo: ScheduleTransferTarget(
+          targetId: '1938',
+          date: DateTime.utc(2026, 12, 21),
+          minutesBegin: 1140,
         ),
       );
 
@@ -420,13 +427,12 @@ void main() {
         testApp(ScheduleCard(item: item, clock: fixedClock())),
       );
 
-      expect(find.text('аренда'), findsOneWidget);
-      expect(find.text('САМПО'), findsOneWidget);
-      expect(find.text('Перенесено с 18:00, Большой зал'), findsOneWidget);
+      expect(find.text('Отменено'), findsOneWidget);
+      expect(find.text('Перенос на 21 декабря 19:00'), findsNothing);
     },
   );
 
-  testWidgets('transferred foreign individual keeps privacy and shows note', (
+  testWidgets('transferred foreign individual keeps privacy and destination', (
     tester,
   ) async {
     final item = scheduleItem(
@@ -439,10 +445,10 @@ void main() {
       hallName: 'Малый зал',
       minutesBegin: 1080,
       minutesEnd: 1140,
-      transferredFrom: const ScheduleTransferOrigin(
-        scheduleId: '1524',
-        minutesBegin: 1140,
-        hallName: 'Средний зал',
+      transferredTo: ScheduleTransferTarget(
+        targetId: '1939',
+        date: DateTime.utc(2026, 12, 21),
+        minutesBegin: 1080,
       ),
     );
 
@@ -451,7 +457,12 @@ void main() {
     );
 
     expect(find.text('Индив'), findsOneWidget);
-    expect(find.text('Перенесено с 19:00, Средний зал'), findsOneWidget);
+    expect(find.text('Перенос на 21 декабря 18:00'), findsOneWidget);
+    expect(find.text('Малый зал'), findsOneWidget);
+    final inactive = tester.widget<Opacity>(
+      find.byKey(const ValueKey('schedule_inactive_t3')),
+    );
+    expect(inactive.opacity, lessThan(1));
     expect(find.textContaining('Пётр'), findsNothing);
     expect(find.textContaining('Секретный'), findsNothing);
     expect(find.textContaining('Приватная'), findsNothing);
