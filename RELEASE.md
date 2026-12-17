@@ -4,12 +4,20 @@
 
 ```powershell
 . .\tools\env.ps1
-.\tools\build-brand.ps1 -Brand darky   # или -Brand virage
+.\tools\build-both-parallel.ps1
 ```
 
-Результат: `app/build/app/outputs/flutter-apk/app-darky-release.apk` и
-`app/build/app/outputs/flutter-apk/app-virage-release.apk` (universal APK,
-`ru.impulsecrm.darky` и `ru.impulsecrm.virage`, version `1.6.3+26`, targetSdk 35, minSdk 34).
+Скрипт параллельно собирает Darky и Virage из чистого `app/` в `HEAD`.
+Результат: `dist/darky/Darky-1.6.4-27.apk`, `dist/darky/Darky-1.6.4-27.aab` и
+`dist/virage/Virage-1.6.4-27.apk`, `dist/virage/Virage-1.6.4-27.aab`
+(universal APK, `ru.impulsecrm.darky` и `ru.impulsecrm.virage`, version
+`1.6.4+27`, targetSdk 35, minSdk 34). Для сборки одного бренда остаётся
+`.\tools\build-brand.ps1 -Brand darky` или `-Brand virage`.
+
+**Перед релизной сборкой** увеличьте `version` в `app/pubspec.yaml` и синхронизируйте
+`appVersion` в `app/lib/core/config/app_config.dart` и версию в документации.
+Номер не поднимается автоматически: сборка с прежним `version` получит прежний
+`versionCode`.
 
 ## Подпись
 
@@ -51,10 +59,9 @@ release собирается с debug-подписью (для локально�
 - iOS: конфигурация для отдельных IPA `Darky-1.5.0-22.ipa` и
   `Virage-1.5.0-22.ipa`; bundle ID `ru.impulsecrm.darky` и
   `ru.impulsecrm.virage`. Сами IPA собираются на Mac/Codemagic.
-- Для двух брендов собирать через `tools/build-brand.ps1` (Android) или
-  `tools/ios-build-brand.sh` (iOS); см. [BRANDS.md](BRANDS.md).
+- Android-сборки обоих брендов — через `tools/build-both-parallel.ps1`;
+  iOS — через `tools/ios-build-brand.sh`; см. [BRANDS.md](BRANDS.md).
 - Приложение запускается на экране нативного входа; телефон подставился
   Android Password Manager (autofill).
 - Release использует `FLAG_SECURE`, поэтому системные скриншоты экрана
   приложения заблокированы.
-

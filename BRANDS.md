@@ -16,6 +16,9 @@
 ## Команды
 
 ```powershell
+# Оба бренда параллельно: release APK и AAB
+.\tools\build-both-parallel.ps1
+
 # Текущий бренд D'arky
 .\tools\build-brand.ps1 -Brand darky
 
@@ -30,10 +33,10 @@
 Артефакты не перезаписывают друг друга:
 
 ```text
-dist/darky/Darky-1.6.3-26.apk
-dist/darky/Darky-1.6.3-26.aab
-dist/virage/Virage-1.6.3-26.apk
-dist/virage/Virage-1.6.3-26.aab
+dist/darky/Darky-1.6.4-27.apk
+dist/darky/Darky-1.6.4-27.aab
+dist/virage/Virage-1.6.4-27.apk
+dist/virage/Virage-1.6.4-27.aab
 ```
 
 Внутри `app/build` Flutter также использует разные имена:
