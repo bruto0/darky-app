@@ -1,6 +1,7 @@
 {
   "meta": {
     "generatedAt": "2026-11-19",
+    "updatedAt": "2026-11-20",
     "tenant": "https://4621c03198bd6735334088.impulsemini.ru",
     "widgetId": 2,
     "apiPrefix": "/api/public/",
@@ -88,7 +89,9 @@
     { "id": "lk.reservations", "method": "POST", "path": "widget_client_lk/reservations", "auth": "client", "body": { "filters": { "client_id": "<id>", "secret": "<secret>" } }, "status": 200, "response": "plain", "shape": { "total": 0 } },
     { "id": "lk.barcode", "method": "POST", "path": "widget_client_lk/barcode", "auth": "client", "body": { "client_id": "<id>", "secret": "<secret>", "type": 2, "seconds": 5 }, "status": 200, "response": "plain", "shape": "base64 PNG" },
     { "id": "lk.all_levels", "method": "POST", "path": "widget_client_lk/all_levels", "auth": "client", "body": { "client_id": "<id>", "secret": "<secret>" }, "status": 200, "response": "plain", "shape": { "total": 3 } },
-    { "id": "lk.product_sections", "method": "POST", "path": "widget_client_lk/product_sections", "auth": "client", "body": { "filters": { "client_id": "<id>", "secret": "<secret>" } }, "status": 200, "response": "plain", "shape": { "total": 0 } },
+    { "id": "lk.product_sections", "method": "POST", "path": "widget_client_lk/product_sections", "auth": "none", "body": { "filters": { "client_id": "<id>", "secret": "<secret>" } }, "status": 200, "response": "plain", "shape": { "total": 1, "items": "раздел: id, name" }, "note": "на demo 2026-11-20: 1 раздел; креды не обязательны" },
+    { "id": "lk.product_types", "method": "POST", "path": "widget_client_lk/product_types", "auth": "none", "body": { "branch": { "id": 1 } }, "status": 200, "response": "plain", "shape": { "total": 2, "items": "массив групп товаров" }, "note": "branch только объектом; креды не нужны; товар виден при clientLk=true и storage>0; items — строки по orderRow; отдаёт purchaseCost, storage, barcode" },
+    { "id": "lk.validate_bonus", "method": "POST", "path": "widget_client_lk/validate_bonus", "auth": "client", "body": { "client_id": "<id>", "secret": "<secret>", "branch_id": 1, "cost": 2600, "sum": 100 }, "status": 200, "response": "plain", "shape": { "success": true }, "note": "sum — баллы, cost — стоимость покупки; при нехватке баллов 500 «Неправильное количество баллов»" },
     { "id": "lk.news", "method": "POST", "path": "widget_client_lk/news", "auth": "client", "body": { "client_id": "<id>", "secret": "<secret>", "branches": [1] }, "status": 200, "response": "plain", "shape": [] },
     { "id": "lk.stories", "method": "POST", "path": "widget_client_lk/stories", "auth": "client", "body": { "client_id": "<id>", "secret": "<secret>", "branches": [1] }, "status": 200, "response": "plain", "shape": { "items": [], "viewedStoriesIds": [] } },
     { "id": "lk.schedule.personal", "method": "POST", "path": "widget_client_lk/schedule", "auth": "client", "body": { "filters": { "client_id": "<id>", "secret": "<secret>" } }, "status": 200, "response": "plain", "shape": { "total": 1 }, "note": "только занятия клиента; range игнорируется" },
@@ -134,7 +137,8 @@
     { "id": "S3", "severity": "high", "title": "публичное расписание раскрывает ПДн клиентов", "evidence": "widget_schedule/list и widget_client_mobile/schedule без авторизации отдают client (ФИО, депозит, ltv) для индивидуальных занятий и аренды" },
     { "id": "S4", "severity": "medium", "title": "возможная SQL-инъекция в widget_rent/rents", "evidence": "500 с обрывком 'select id from client where deleted is NULL AND '" },
     { "id": "S5", "severity": "medium", "title": "открытый CORS и отсутствие лимита попыток", "evidence": "Access-Control-Allow-Origin отражает Origin; 5 неудачных логинов подряд без блокировки" },
-    { "id": "S6", "severity": "low", "title": "отладочные стеки и пути сервера в ответах 500", "evidence": "TypeError с /var/www/... в теле ответа" }
+    { "id": "S6", "severity": "low", "title": "отладочные стеки и пути сервера в ответах 500", "evidence": "TypeError с /var/www/... в теле ответа" },
+    { "id": "S7", "severity": "high", "title": "каталог товаров доступен без авторизации и раскрывает закупочные цены", "evidence": "POST widget_client_lk/product_types {\"branch\":{\"id\":1}} без client_id/secret → 200, items с purchaseCost (150 при cost 250), storage, barcode, kktReceiptText; product_sections тоже без кредов" }
   ],
 
   "scripts": {

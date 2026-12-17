@@ -13,6 +13,12 @@
 > телефону, без пароля**, а вместе с ним — bcrypt-хеш пароля клиента. То есть «вход по
 > паролю» здесь декоративный: реальный ключ доступа раздаётся всем, кто знает номер.
 
+> **Обновление 2026-11-28.** Продукт изменился: запросы теперь принимаются только как
+> **одинарный JSON** (двойное кодирование из §2 ниже даёт `500 getPostData(): Return value
+> must be of type ?array, string returned` на всех проверенных тенантах), а `itemCounts`
+> в ответе расписания приходит пустым `[]`. Проверка на Virage и отличия тенантов —
+> [virage-widget.md](virage-widget.md).
+
 ## 1. Что такое `/widget/2`
 
 `GET /api/public/widget/load/2` (без авторизации) возвращает конфигурацию виджета:
@@ -113,8 +119,13 @@ PowerShell — в [widget-probe.ps1](widget-probe.ps1)). Это **кодиров
    упрощает атаку.
 6. **Открытый CORS** (см. [android-auth.md](android-auth.md#1-что-проверено-на-живом-контуре)):
    запросы можно делать с любого сайта.
+7. **Массовая выдача профилей по префиксу `socialPage` (2026-11-29).** `search` принимает
+   не только телефон, но и `socialPage`, причём сравнивает по префиксу: `https://t.me/`
+   отдал 194 карточки клиентов с `secret`, `https://instagram.com/` — 25, `https://vk.com/` —
+   16 (D'arky; на Virage — 334/134/36). Без телефона, пароля и авторизации, вместе с
+   bcrypt-хешами. Детали — [virage-widget.md](virage-widget.md) §8.1.
 
-Пункты 1–3 — это фактически обход аутентификации (IDOR + выдача токена по публичному
+Пункты 1–3 и 7 — это фактически обход аутентификации (IDOR + выдача токена по публичному
 идентификатору). Рекомендую сообщить вендору impulseCRM; для своего приложения это
 означает: **нельзя строить защиту на `secret`** — он не является секретом.
 
@@ -259,7 +270,9 @@ powershell -File .\widget-probe.ps1 -Phone '+7XXXXXXXXXX' -Password '<парол
 ### 11.2. Недокументированный виджет-API — открыт
 
 Всё, что ниже, вызывается с `{filters:{client_id, secret}}` (или `{client_id, secret}`)
-без всякого API key. Ответы — обычный JSON (обфусцированы только ответы авторизации).
+без всякого API key. Исключение — каталог товаров: `product_sections` и `product_types`
+кредов не требуют вовсе (см. таблицу и [products.md](products.md)). Ответы — обычный JSON
+(обфусцированы только ответы авторизации).
 
 **Проверено, отдаёт данные (HTTP 200):**
 
@@ -275,14 +288,19 @@ powershell -File .\widget-probe.ps1 -Phone '+7XXXXXXXXXX' -Password '<парол
 | `widget_client_lk/reservations` | `total=0` | `reservation` → `list` |
 | `widget_client_lk/barcode` | PNG в base64 (штрихкод клиента) | — |
 | `widget_client_lk/all_levels` | `total=3` | — |
-| `widget_client_lk/product_sections` | `total=0` | `product` (разделы) |
+| `widget_client_lk/product_sections` | `{"total":1,"items":[{"id":5,"name":"Тестовая категория"}]}` — без кредов | `product` (разделы) |
+| `widget_client_lk/product_types` | `{"total":2,"items":[[...]]}` — без кредов, нужен `branch` объектом | `product_type` (прайс) |
 | `widget_client_lk/news` | `[]` (нужен `branches:[id]`) | — |
 | `widget_client_lk/stories` | `{"items":[],"viewedStoriesIds":[]}` | — |
 | `widget_client_mobile/summary` | расписание, брони, счётчик уведомлений | `schedule` → `list` |
 
 **Авторизация проходит, но нужны другие параметры (HTTP 500 с ошибкой про параметры, не про доступ):**
-`widget_client_lk/branch`, `template`, `product_types`, `account_detail`,
+`widget_client_lk/branch`, `template`, `account_detail`,
 `widget_schedule/reservations`, `waitings`, `changes`, `list`.
+
+Каталог товаров разобран отдельно: [products.md](products.md) — настройки виджета,
+`product_sections`/`product_types`, правила видимости (`clientLk` + остаток), поля
+(включая `purchaseCost`) и публичный доступ без кредов.
 
 **Закрыто (401) — это админские методы, клиентские креды не подходят:**
 `widget/list`, `widget_pbx/history`, `widget_chat/iframe_url`, `widget/create`,

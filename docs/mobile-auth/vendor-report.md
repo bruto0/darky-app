@@ -100,6 +100,29 @@ An exception occurred while executing 'select id from client where deleted is NU
 - **Отладочная информация:** ответы `500` содержат стек, имена классов и абсолютные пути
   (`/var/www/.../api/src/Controller/...`).
 
+## 6. Высоко: каталог товаров открыт без авторизации вместе с закупочными ценами
+
+*(добавлено 2026-11-20)*
+
+`POST /api/public/widget_client_lk/product_types` с телом `{"branch":{"id":1}}` —
+**без `client_id`/`secret`** — возвращает товары прайса филиала:
+
+```json
+{"total": 2, "items": [[{
+  "name": "…", "cost": 250, "purchaseCost": 150, "storage": 5,
+  "barcode": "…", "section": {"id": 5, "name": "…"},
+  "kktReceipt": false, "kktReceiptText": "…"
+}]]}
+```
+
+`product_sections` тем же способом отдаёт разделы. Поля `purchaseCost` (закупочная цена)
+и `storage` (остаток) — внутренняя коммерческая информация, которая клиенту не нужна.
+
+**Влияние:** любой, кто знает id филиала, может выгрузить прайс с закупочными ценами,
+остатками и штрихкодами.
+**Предложение:** требовать авторизацию клиента/сессию, не отдавать `purchaseCost`,
+`storage`, `barcode` и служебные поля ККТ.
+
 ## Как воспроизвести
 
 1. `GET /api/public/widget/load/2` — конфиг виджета (без авторизации).

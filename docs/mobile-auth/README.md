@@ -1,7 +1,8 @@
 # impulseCRM × Android: авторизация — рабочий пакет (handoff)
 
 Дата сбора: **2026-11-19**. Контур: `https://4621c03198bd6735334088.impulsemini.ru`
-(тенант impulseCRM, «D'arky Dance»).
+(тенант impulseCRM, «D'arky Dance», в переписке — **«дарки»**); демо-стенд
+`https://demo.impulsecrm.ru` — **«демо»**.
 
 Эта папка — самодостаточный передаточный комплект: всё, что выяснено про авторизацию в
 этой системе, чтобы продолжить разработку Android-приложения в другом воркспейсе, не
@@ -41,6 +42,10 @@ API-ключу: `Authorization: Basic <API_KEY>`. Ни сессия сотруд
 5. **Общее расписание публично**: `widget_schedule/list` и `widget_client_mobile/schedule`
    отдают сетку занятий без всякой авторизации, вместе с ФИО и депозитами клиентов,
    записанных на индивидуальные занятия и аренду.
+6. **Каталог товаров тоже публичен**: `widget_client_lk/product_sections` и
+   `product_types` отдают разделы и товары по одному `branch` — без `client_id`/`secret`,
+   вместе с **закупочной ценой** (`purchaseCost`) и остатками (`storage`). Подробности —
+   [products.md](products.md).
 
 ## 3. Карта документов
 
@@ -50,6 +55,8 @@ API-ключу: `Authorization: Basic <API_KEY>`. Ни сессия сотруд
 | [architecture.md](architecture.md) | рекомендуемая архитектура приложения, модули, потоки, хранение | для разработки |
 | [android-auth.md](android-auth.md) | вход **сотрудника**: эндпойнт, сессия, WebView, BFF, код | проверено на живом контуре |
 | [widget-auth.md](widget-auth.md) | вход **клиента**: протокол виджета, кодирование, обфускация, §11 периметр, §12 расписание | проверено на живом контуре |
+| [virage-widget.md](virage-widget.md) | тенант Virage (`/widget/3`): отличия от ЛК D'arky, расписание через `widget_client_mobile/schedule` | проверено 2026-11-28 |
+| [products.md](products.md) | каталог товаров в виджете: настройки, эндпойнты, видимость, поля, публичный доступ | проверено 2026-11-20 |
 | [findings.json](findings.json) | машиночитаемые факты: эндпойнты, тела, статусы, модели | источник для скриптов/агентов |
 | [open-questions.md](open-questions.md) | что осталось невыясненным и как это проверить | список задач |
 | [vendor-report.md](vendor-report.md) | готовое письмо вендору с описанием уязвимостей | отправить |
@@ -87,7 +94,8 @@ powershell -File .\widget-surface.ps1 -BaseUrl https://<tenant>.impulsemini.ru -
 ## 5. Что проверено и чем
 
 Все факты получены на живом контуре 2026-11-19 и зафиксированы в
-[findings.json](findings.json) и в таблицах соответствующих документов.
+[findings.json](findings.json) и в таблицах соответствующих документов. Каталог товаров
+дополнительно проверен 2026-11-20 на `demo.impulsecrm.ru` — см. [products.md](products.md).
 
 - **Сотрудник:** логин из `curl` без cookie/CSRF (`403` с осмысленным `message`),
   `user/current` без сессии → `401`, CORS отражает любой `Origin`, 5 неудачных попыток
@@ -97,6 +105,10 @@ powershell -File .\widget-surface.ps1 -BaseUrl https://<tenant>.impulsemini.ru -
   (`accounts`, `visits`, `deposits`, `bonuses`, `debts`, `reservations`, `barcode`,
   `all_levels`, `product_sections`, `news`, `stories`, `client_summary`,
   `widget_client_mobile/summary`) с `{client_id, secret}`.
+- **Товары (2026-11-20):** на demo включены `paymentProductEnable` и
+  `paymentProductCategories`, созданы раздел и три товара; `product_types` отдаёт два
+  видимых товара **без кредов**, с `purchaseCost`, `storage`, `barcode` — см.
+  [products.md](products.md).
 - **Расписание:** `widget_client_lk/schedule` — только занятия клиента (1 запись);
   `widget_schedule/list` и `widget_client_mobile/schedule` — общая сетка (93 записи за
   14 дней), **без кредов**, с ФИО/депозитами в записях типов 1 и 2.

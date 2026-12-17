@@ -33,3 +33,5 @@ desktop.ini
 .dsh-*
 .yandex-disk-token
 tools/widget-client-report.*
+# Client exports contain names and live per-client credentials.
+tools/*.csv
