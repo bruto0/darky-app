@@ -421,6 +421,79 @@ void main() {
     expect(items.single.isCancelled, isFalse);
   });
 
+  test('17.12 hides cancelled foreign individual and sampo cards', () async {
+    const day = 1797465600;
+    scheduleItems = [
+      {
+        'id': 1183,
+        'type': 1,
+        'minutesBegin': 960,
+        'minutesEnd': 1020,
+        'client': {'id': 213, 'name': 'Евгения'},
+      },
+      {
+        'id': 1953,
+        'type': 1,
+        'minutesBegin': 1320,
+        'minutesEnd': 1380,
+        'client': {'id': 112, 'name': 'Олег'},
+      },
+      {
+        'id': 1973,
+        'type': 2,
+        'minutesBegin': 1020,
+        'minutesEnd': 1080,
+        'client': {'id': 104, 'name': 'Александра'},
+      },
+      // Active foreign entries are outside the new visibility rule.
+      {
+        'id': 1913,
+        'type': 1,
+        'minutesBegin': 1050,
+        'minutesEnd': 1110,
+        'client': {'id': 578, 'name': 'Ольга'},
+      },
+      {
+        'id': 1915,
+        'type': 2,
+        'minutesBegin': 1020,
+        'minutesEnd': 1080,
+        'client': {'id': 213, 'name': 'Евгения'},
+      },
+    ];
+    scheduleStickerItems = [
+      {
+        'schedule': {'id': 1953},
+        'name': 'индив',
+      },
+      {
+        'schedule': {'id': 1973},
+        'name': 'сампо',
+      },
+      {
+        'schedule': {'id': 1915},
+        'name': 'Сампо',
+      },
+    ];
+    scheduleChangeItems = [
+      for (final id in [1183, 1953, 1973])
+        {
+          'date': day,
+          'entity': 'cancel',
+          'schedule': {'id': id},
+        },
+    ];
+
+    final items = await repository.schedule(session, DateTime(2026, 12, 17));
+
+    expect(items.map((item) => item.id), unorderedEquals(['1913', '1915']));
+    expect(items.every((item) => !item.isInactive), isTrue);
+    final foreignIndividual = items.singleWhere((item) => item.id == '1913');
+    expect(foreignIndividual.isMine, isFalse);
+    expect(foreignIndividual.title, 'индив');
+    expect(foreignIndividual.clientName, isNull);
+  });
+
   test(
     'transfer marks the source and leaves an existing target untouched',
     () async {
@@ -515,9 +588,26 @@ void main() {
   );
 
   test(
-    'transfer does not synthesize a target missing from the current items',
+    '21.12 hides foreign transfers and keeps groups and own rent cards',
     () async {
+      const day = 1797811200;
       scheduleItems = [
+        {
+          'id': 334,
+          'type': 0,
+          'minutesBegin': 1200,
+          'minutesEnd': 1260,
+          'group': {
+            'style': {'name': 'Бачата ледис'},
+          },
+        },
+        {
+          'id': 1524,
+          'type': 1,
+          'minutesBegin': 1140,
+          'minutesEnd': 1200,
+          'client': {'id': 105, 'name': 'Людмила'},
+        },
         {
           'id': 1740,
           'type': 2,
@@ -526,7 +616,25 @@ void main() {
           'hall': {'name': 'Большой зал'},
           'regular': true,
           'day': 1,
-          'client': {'id': 159},
+          'client': {'id': 159, 'name': 'Андрей'},
+        },
+        {
+          'id': 1767,
+          'type': 0,
+          'minutesBegin': 1140,
+          'minutesEnd': 1200,
+          'group': {
+            'style': {'name': 'Растяжка'},
+          },
+        },
+        {
+          'id': 1940,
+          'type': 0,
+          'minutesBegin': 1140,
+          'minutesEnd': 1200,
+          'group': {
+            'style': {'name': 'Растяжка'},
+          },
         },
         {
           'id': 1985,
@@ -535,8 +643,8 @@ void main() {
           'minutesEnd': 1200,
           'hall': {'name': 'Малый'},
           'regular': false,
-          'date': 1795046400,
-          'client': {'id': 255},
+          'date': day,
+          'client': {'id': 255, 'name': 'Кирилл'},
         },
       ];
       scheduleStickerItems = [
@@ -553,8 +661,25 @@ void main() {
       ];
       scheduleChangeItems = [
         {
+          'date': day,
+          'entity': 'cancel',
+          'schedule': {'id': 334},
+        },
+        {
+          'date': day,
+          'entity': 'transfer',
+          'schedule': {'id': 1524, 'type': 1, 'minutesBegin': 1140},
+          'newSchedule': {
+            'id': 1939,
+            'type': 1,
+            'date': day,
+            'minutesBegin': 1140,
+            'client': {'id': 105, 'name': 'Людмила'},
+          },
+        },
+        {
           'id': 94,
-          'date': 1795046400,
+          'date': day,
           'entity': 'transfer',
           'schedule': {
             'id': 1740,
@@ -566,44 +691,115 @@ void main() {
           'newSchedule': {
             'id': 1938,
             'type': 2,
-            'date': 1795046400,
+            'date': day,
             'minutesBegin': 1140,
             'minutesEnd': 1200,
             'hall': {'name': 'Малый'},
             'client': {'id': 999, 'name': 'Не показывать'},
           },
         },
+        {
+          'date': day,
+          'entity': 'transfer',
+          'schedule': {'id': 1767, 'type': 0, 'minutesBegin': 1140},
+          'newSchedule': {
+            'id': 1940,
+            'type': 0,
+            'date': day,
+            'minutesBegin': 1140,
+            'minutesEnd': 1200,
+          },
+        },
       ];
 
-      final items = await repository.schedule(session, DateTime(2026, 11, 19));
+      final items = await repository.schedule(session, DateTime(2026, 12, 21));
+      final byId = {for (final item in items) item.id: item};
 
-      expect(items.map((item) => item.id), ['1740', '1985']);
-      expect(items.where((item) => item.id == '1938'), isEmpty);
-
-      final source = items.first;
-      expect(source.minutesBegin, 1080);
-      expect(source.minutesEnd, 1140);
-      expect(source.hallName, 'Большой зал');
-      expect(source.isTransferred, isTrue);
-      expect(source.isInactive, isTrue);
-      expect(source.isCancelled, isFalse);
-      expect(source.transferredTo?.targetId, '1938');
-      expect(source.transferredTo?.date, DateTime.utc(2026, 11, 19));
-      expect(source.transferredTo?.minutesBegin, 1140);
-      expect(source.stickerName, 'сампо');
-      expect(source.stickerColor, 'FFFF00');
-      expect(source.clientId, 159);
-      expect(source.isMine, isFalse);
-
-      final existingRental = items.last;
-      expect(existingRental.minutesBegin, 1140);
-      expect(existingRental.hallName, 'Малый');
-      expect(existingRental.isTransferred, isFalse);
-      expect(existingRental.isInactive, isFalse);
-      expect(existingRental.stickerName, 'сампо');
-      expect(existingRental.stickerColor, 'FFD966');
+      expect(byId.keys, unorderedEquals(['334', '1767', '1940', '1985']));
+      expect(byId['334']!.isCancelled, isTrue);
+      expect(byId['334']!.isInactive, isTrue);
+      expect(byId['1767']!.isTransferred, isTrue);
+      expect(byId['1767']!.isInactive, isTrue);
+      expect(byId['1940']!.isInactive, isFalse);
+      expect(byId['1940']!.isTransferred, isFalse);
+      expect(byId['1985']!.isMine, isTrue);
+      expect(byId['1985']!.isInactive, isFalse);
+      expect(byId['1985']!.stickerName, 'сампо');
+      expect(byId.containsKey('1938'), isFalse);
+      expect(byId.containsKey('1939'), isFalse);
     },
   );
+
+  test('keeps cancelled and transferred own cards inactive', () async {
+    const day = 1797811200;
+    scheduleItems = [
+      {
+        'id': 1,
+        'type': 1,
+        'minutesBegin': 600,
+        'minutesEnd': 660,
+        'client': {'id': 255, 'name': 'Анна'},
+      },
+      {
+        'id': 2,
+        'type': 2,
+        'minutesBegin': 660,
+        'minutesEnd': 720,
+        'client': {'id': 255, 'name': 'Анна'},
+      },
+      {
+        'id': 3,
+        'type': 1,
+        'minutesBegin': 720,
+        'minutesEnd': 780,
+        'client': {'id': 255, 'name': 'Анна'},
+      },
+      {
+        'id': 4,
+        'type': 2,
+        'minutesBegin': 780,
+        'minutesEnd': 840,
+        'client': {'id': 255, 'name': 'Анна'},
+      },
+      // An inactive private card without an owner is not the signed-in client.
+      {'id': 5, 'type': 1, 'minutesBegin': 840, 'minutesEnd': 900},
+    ];
+    scheduleStickerItems = [
+      for (final id in [2, 4])
+        {
+          'schedule': {'id': id},
+          'name': 'сампо',
+        },
+    ];
+    scheduleChangeItems = [
+      for (final id in [1, 2, 5])
+        {
+          'date': day,
+          'entity': 'cancel',
+          'schedule': {'id': id},
+        },
+      for (final id in [3, 4])
+        {
+          'date': day,
+          'entity': 'transfer',
+          'schedule': {'id': id},
+          'newSchedule': {'id': id + 100, 'date': day, 'minutesBegin': 600},
+        },
+    ];
+
+    final items = await repository.schedule(session, DateTime(2026, 12, 21));
+    final byId = {for (final item in items) item.id: item};
+
+    expect(byId.keys, unorderedEquals(['1', '2', '3', '4']));
+    for (final id in ['1', '2', '3', '4']) {
+      expect(byId[id]!.isMine, isTrue, reason: 'owner of #$id');
+      expect(byId[id]!.isInactive, isTrue, reason: 'inactive #$id');
+    }
+    expect(byId['1']!.isCancelled, isTrue);
+    expect(byId['2']!.isCancelled, isTrue);
+    expect(byId['3']!.isTransferred, isTrue);
+    expect(byId['4']!.isTransferred, isTrue);
+  });
 
   test(
     'transfer from another occurrence date does not mark the source',

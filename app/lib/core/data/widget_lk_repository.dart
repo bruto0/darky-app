@@ -53,7 +53,8 @@ class WidgetLkRepository {
     ];
     return [
       for (final item in _applyScheduleChanges(decorated, extras, utcDay))
-        _sanitizeScheduleItem(item, session),
+        if (_isVisibleScheduleItem(item, session))
+          _sanitizeScheduleItem(item, session),
     ]..sort(_scheduleOrder);
   }
 
@@ -200,6 +201,18 @@ class WidgetLkRepository {
       changeText: extras.changes[occurrence],
       substituteTeacherNames: extras.substitutes[occurrence],
     );
+  }
+
+  /// Keeps cancelled and transferred cards only when they are relevant to
+  /// the signed-in client.
+  ///
+  /// Inactive group lessons are public. Inactive individual lessons and
+  /// rents, including «сампо», are shown only to their owner; a foreign card
+  /// must not leave even a sanitized placeholder. Active foreign entries keep
+  /// their existing privacy-safe display.
+  bool _isVisibleScheduleItem(ScheduleItem item, Session session) {
+    if (!item.isInactive || item.isGroup) return true;
+    return item.clientId == session.clientId;
   }
 
   ScheduleItem _sanitizeScheduleItem(ScheduleItem item, Session session) {
