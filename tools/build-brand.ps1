@@ -1,11 +1,19 @@
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('darky', 'дарки', 'virage', 'вираж', 'halo', 'хало')]
-    [string]$Brand
+    [string]$Brand,
+
+    # Optional checkout root. Used by build-both-parallel.ps1 to build a
+    # particular isolated worktree while reusing this script unchanged.
+    [string]$Root
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
+$root = if ([string]::IsNullOrWhiteSpace($Root)) {
+    Split-Path -Parent $PSScriptRoot
+} else {
+    [IO.Path]::GetFullPath($Root)
+}
 $app = Join-Path $root 'app'
 
 $flavor = if ($Brand.ToLowerInvariant() -in @('virage', 'вираж', 'halo', 'хало')) {
@@ -23,11 +31,24 @@ $versionForFile = $version -replace '\+', '-'
 
 Push-Location $app
 try {
-    & flutter build apk --release --flavor $flavor --dart-define="BRAND=$flavor"
-    if ($LASTEXITCODE -ne 0) { throw "flutter build apk failed with exit code $LASTEXITCODE" }
-
-    & flutter build appbundle --release --flavor $flavor --dart-define="BRAND=$flavor"
-    if ($LASTEXITCODE -ne 0) { throw "flutter build appbundle failed with exit code $LASTEXITCODE" }
+    # flutter.bat writes progress and warnings to stderr. With redirected output
+    # Windows PowerShell turns those lines into errors; only the exit code is
+    # authoritative here. A warning such as Flutter's startup lock wait is not
+    # a build failure.
+    foreach ($artifact in @('apk', 'appbundle')) {
+        $previousPreference = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            & flutter build $artifact --release --flavor $flavor --dart-define="BRAND=$flavor"
+            $flutterExitCode = $LASTEXITCODE
+        }
+        finally {
+            $ErrorActionPreference = $previousPreference
+        }
+        if ($flutterExitCode -ne 0) {
+            throw "flutter build $artifact failed with exit code $flutterExitCode"
+        }
+    }
 } finally {
     Pop-Location
 }
