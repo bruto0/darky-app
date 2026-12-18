@@ -8,10 +8,10 @@
 ```
 
 Скрипт параллельно собирает Darky и Virage из чистого `app/` в `HEAD`.
-Результат: `dist/darky/Darky-1.6.4-27.apk`, `dist/darky/Darky-1.6.4-27.aab` и
-`dist/virage/Virage-1.6.4-27.apk`, `dist/virage/Virage-1.6.4-27.aab`
+Результат: `dist/darky/Darky-1.6.5-28.apk`, `dist/darky/Darky-1.6.5-28.aab` и
+`dist/virage/Virage-1.6.5-28.apk`, `dist/virage/Virage-1.6.5-28.aab`
 (universal APK, `ru.impulsecrm.darky` и `ru.impulsecrm.virage`, version
-`1.6.4+27`, targetSdk 35, minSdk 34). Для сборки одного бренда остаётся
+`1.6.5+28`, targetSdk 35, minSdk 34). Для сборки одного бренда остаётся
 `.\tools\build-brand.ps1 -Brand darky` или `-Brand virage`.
 
 **Перед релизной сборкой** увеличьте `version` в `app/pubspec.yaml` и синхронизируйте

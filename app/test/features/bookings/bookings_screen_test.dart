@@ -90,7 +90,8 @@ void main() {
     expect(find.text('Средний зал'), findsOneWidget);
     expect(find.text("D'arky Dance · Главный"), findsOneWidget);
     expect(find.text('19:00–20:00'), findsOneWidget);
-    expect(find.text('· понедельник'), findsOneWidget);
+    expect(find.text('ПН'), findsOneWidget);
+    expect(find.textContaining('понедельник'), findsNothing);
     expect(find.text('Отменить запись'), findsNothing);
     expect(
       find.text('Для отмены свяжитесь с администратором'),
@@ -102,6 +103,54 @@ void main() {
 
     expect(find.text('Малый зал'), findsNothing);
     expect(find.text('19'), findsNothing);
+  });
+
+  testWidgets('weekday sits in a colored square below the date', (
+    tester,
+  ) async {
+    await pumpScreen(tester, load: () => [rentBooking]);
+
+    final badge = find.byKey(bookingWeekdayBadgeKey);
+    expect(badge, findsOneWidget);
+    expect(tester.getSize(badge), const Size(24, 24));
+    expect(
+      tester.getTopLeft(badge).dy,
+      greaterThan(tester.getBottomLeft(find.text('НОЯ')).dy),
+    );
+
+    final decoration =
+        tester.widget<Container>(badge).decoration! as BoxDecoration;
+    expect(decoration.color, AppPalette.light.pinkDeep);
+    expect(decoration.borderRadius, BorderRadius.circular(6));
+    final label = tester.widget<Text>(
+      find.descendant(of: badge, matching: find.text('ПН')),
+    );
+    expect(label.style?.color, AppPalette.light.surface);
+  });
+
+  testWidgets('pull-to-refresh reloads bookings', (tester) async {
+    var loads = 0;
+    await pumpScreen(
+      tester,
+      load: () {
+        loads++;
+        return loads == 1 ? [rentBooking] : [lessonBooking];
+      },
+    );
+
+    expect(find.byType(RefreshIndicator), findsOneWidget);
+    expect(find.text('Средний зал'), findsOneWidget);
+    expect(find.text('Большой зал'), findsNothing);
+    final before = loads;
+
+    await tester.fling(find.byType(ListView), const Offset(0, 320), 1000);
+    await tester.pumpAndSettle();
+
+    expect(loads, greaterThan(before));
+    expect(find.text('Средний зал'), findsNothing);
+    expect(find.text('Большой зал'), findsOneWidget);
+    expect(find.text('ВТ'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('cards are sorted by date and time', (tester) async {

@@ -55,26 +55,39 @@ class BookingsScreen extends ConsumerWidget {
       backgroundColor: palette.bg,
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
-          children: [
-            Text('Записи', style: text.headlineLarge),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: text.bodyLarge?.copyWith(color: palette.muted),
-            ),
-            const SizedBox(height: 18),
-            ..._content(
-              context: context,
-              ref: ref,
-              bookings: bookings,
-              upcoming: upcoming,
-              clock: clock,
-              cabinetUri: cabinetUri,
-              openSchedule: openSchedule,
-            ),
-          ],
+        child: RefreshIndicator(
+          color: palette.pinkDeep,
+          backgroundColor: palette.surface,
+          onRefresh: () async {
+            ref.invalidate(bookingsProvider);
+            try {
+              await ref.read(bookingsProvider.future);
+            } catch (_) {
+              // The error state below renders the failed refresh.
+            }
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+            children: [
+              Text('Записи', style: text.headlineLarge),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: text.bodyLarge?.copyWith(color: palette.muted),
+              ),
+              const SizedBox(height: 18),
+              ..._content(
+                context: context,
+                ref: ref,
+                bookings: bookings,
+                upcoming: upcoming,
+                clock: clock,
+                cabinetUri: cabinetUri,
+                openSchedule: openSchedule,
+              ),
+            ],
+          ),
         ),
       ),
     );

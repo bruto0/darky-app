@@ -158,6 +158,15 @@ void main() {
       expect(bookingDateBadge(DateTime(2026, 5, 9)), '9 МАЙ');
     });
 
+    test('short weekday is two uppercase Russian letters', () {
+      final monday = DateTime(2026, 11, 23);
+      final labels = [
+        for (var offset = 0; offset < 7; offset++)
+          bookingWeekdayShort(monday.add(Duration(days: offset))),
+      ];
+      expect(labels, ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС']);
+    });
+
     test('minutes are formatted with leading zeros', () {
       expect(formatMinutesOfDay(0), '00:00');
       expect(formatMinutesOfDay(9 * 60 + 5), '09:05');

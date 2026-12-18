@@ -14,7 +14,11 @@ Future<bool> _launchExternally(Uri uri) {
   return launchUrl(uri, mode: LaunchMode.externalApplication);
 }
 
-/// Upcoming booking card: date badge, type, hall, branch, time and weekday.
+const ValueKey<String> bookingWeekdayBadgeKey = ValueKey(
+  'booking-weekday-badge',
+);
+
+/// Upcoming booking card: date badge with weekday, type, hall, branch and time.
 class BookingCard extends StatelessWidget {
   const BookingCard({
     super.key,
@@ -109,16 +113,6 @@ class BookingCard extends StatelessWidget {
                 bookingTimeRange(clock, booking),
                 style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
-              if (start != null) ...[
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    '· ${clock.weekdayFull(start)}',
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodyMedium?.copyWith(color: palette.muted),
-                  ),
-                ),
-              ],
             ],
           ),
           const SizedBox(height: 14),
@@ -202,6 +196,28 @@ class _DateBadge extends StatelessWidget {
             style: text.labelSmall?.copyWith(
               color: palette.pinkDeep,
               letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Container(
+            key: bookingWeekdayBadgeKey,
+            width: 24,
+            height: 24,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: palette.pinkDeep,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              bookingWeekdayShort(date),
+              maxLines: 1,
+              style: text.labelSmall?.copyWith(
+                color: palette.surface,
+                fontSize: 9.5,
+                height: 1,
+                letterSpacing: 0.4,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],

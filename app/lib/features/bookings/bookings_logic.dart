@@ -18,6 +18,9 @@ const List<String> _shortMonths = [
   'дек',
 ];
 
+/// Short Russian weekday names used inside the date badge.
+const List<String> _shortWeekdays = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+
 /// Russian plural form for [count].
 ///
 /// `1 запись`, `2 записи`, `5 записей`, `11 записей`, `21 запись`.
@@ -53,6 +56,11 @@ String bookingMonthShort(DateTime branchDate) {
 /// Date badge text, e.g. `23 НОЯ`.
 String bookingDateBadge(DateTime branchDate) {
   return '${branchDate.day} ${bookingMonthShort(branchDate)}';
+}
+
+/// Two-letter uppercase weekday for a branch-local date, e.g. `ПН`.
+String bookingWeekdayShort(DateTime branchDate) {
+  return _shortWeekdays[(branchDate.weekday - 1) % 7].toUpperCase();
 }
 
 /// Wall-clock start of a booking in the branch timezone.
