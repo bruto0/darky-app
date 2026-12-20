@@ -5,6 +5,7 @@ import 'package:dance/core/contracts/fakes.dart';
 import 'package:dance/core/data/data_providers.dart';
 import 'package:dance/core/models/account.dart';
 import 'package:dance/core/network/api_failure.dart';
+import 'package:dance/core/settings/app_settings.dart';
 import 'package:dance/core/storage/session.dart';
 import 'package:dance/core/ui/theme.dart';
 import 'package:dance/core/ui/theme_controller.dart';
@@ -116,9 +117,7 @@ Future<void> _pumpHome(
           accountsProvider.overrideWith(
             (ref) => pendingAccounts ?? Future<List<Account>>.value(accounts),
           ),
-        bonusBalanceProvider.overrideWith(
-          (ref) async => liveBonus ?? bonus,
-        ),
+        bonusBalanceProvider.overrideWith((ref) async => liveBonus ?? bonus),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -278,6 +277,43 @@ void main() {
     expect(find.text('Категория товаров за баллы'), findsOneWidget);
     expect(find.text('Сохранить'), findsOneWidget);
     expect(find.text('Отмена'), findsOneWidget);
+  });
+
+  testWidgets('branch switch is off in the menu and toggles without closing', (
+    tester,
+  ) async {
+    await _pumpHome(tester, accounts: [_profileAccount()]);
+
+    await tester.tap(find.byTooltip('Ещё'));
+    await tester.pumpAndSettle();
+
+    final switchFinder = find.byKey(const ValueKey('menu-show-branch-switch'));
+    expect(find.text('Показывать филиал'), findsOneWidget);
+    expect(tester.widget<Switch>(switchFinder).value, isFalse);
+
+    await tester.tap(find.text('Показывать филиал'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Показывать филиал'), findsOneWidget);
+    expect(tester.widget<Switch>(switchFinder).value, isTrue);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(HomeScreen)),
+    );
+    expect(container.read(appSettingsProvider).showBranch, isTrue);
+    expect(
+      (await SharedPreferences.getInstance()).getBool('show_branch'),
+      isTrue,
+    );
+
+    await tester.tap(find.text('Показывать филиал'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Switch>(switchFinder).value, isFalse);
+    expect(container.read(appSettingsProvider).showBranch, isFalse);
+    expect(
+      (await SharedPreferences.getInstance()).getBool('show_branch'),
+      isFalse,
+    );
   });
 
   testWidgets('logout asks for confirmation and can be cancelled', (

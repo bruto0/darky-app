@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
 import '../../core/config/app_config.dart';
+import '../../core/settings/app_settings.dart';
 import '../../core/ui/theme.dart';
 import 'points_settings_dialog.dart';
 import 'theme_dialog.dart';
@@ -98,6 +99,7 @@ class AppMenuButton extends ConsumerWidget {
             ],
           ),
         ),
+        const _ShowBranchMenuItem(key: ValueKey('home-show-branch-item')),
         PopupMenuItem<AppMenuAction>(
           value: AppMenuAction.about,
           height: 54,
@@ -119,6 +121,69 @@ class AppMenuButton extends ConsumerWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A toggle row that does not close the menu, so the user sees the setting
+/// take effect immediately. The whole row is tappable.
+class _ShowBranchMenuItem extends PopupMenuItem<AppMenuAction> {
+  const _ShowBranchMenuItem({super.key})
+    : super(height: 54, child: const _ShowBranchMenuContent());
+
+  @override
+  PopupMenuItemState<AppMenuAction, _ShowBranchMenuItem> createState() =>
+      _ShowBranchMenuItemState();
+}
+
+class _ShowBranchMenuItemState
+    extends PopupMenuItemState<AppMenuAction, _ShowBranchMenuItem> {
+  @override
+  void handleTap() {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final showBranch = container.read(appSettingsProvider).showBranch;
+    container.read(appSettingsProvider.notifier).setShowBranch(!showBranch);
+  }
+}
+
+class _ShowBranchMenuContent extends ConsumerWidget {
+  const _ShowBranchMenuContent();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final palette = context.palette;
+    final text = Theme.of(context).textTheme;
+    final showBranch = ref.watch(
+      appSettingsProvider.select((settings) => settings.showBranch),
+    );
+
+    return Row(
+      children: [
+        _MenuIcon(
+          icon: Icons.place_outlined,
+          background: palette.pinkSoft,
+          foreground: palette.pinkDeep,
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Text(
+            'Показывать филиал',
+            style: text.bodyLarge?.copyWith(
+              color: palette.ink,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+        IgnorePointer(
+          child: Switch(
+            key: const ValueKey('menu-show-branch-switch'),
+            value: showBranch,
+            onChanged: (_) {},
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
         ),
       ],
@@ -174,9 +239,9 @@ Future<void> _openClubLink(BuildContext context, String url) async {
     mode: LaunchMode.externalApplication,
   );
   if (!opened && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Не удалось открыть браузер')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Не удалось открыть браузер')));
   }
 }
 
@@ -269,11 +334,7 @@ class _AboutAppDialog extends StatelessWidget {
 }
 
 class _AboutRow extends StatelessWidget {
-  const _AboutRow({
-    required this.label,
-    required this.value,
-    this.onTap,
-  });
+  const _AboutRow({required this.label, required this.value, this.onTap});
 
   final String label;
   final String value;

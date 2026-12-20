@@ -6,12 +6,14 @@ import 'package:dance/core/models/booking.dart';
 import 'package:dance/core/network/api_failure.dart';
 import 'package:dance/core/time/branch_clock.dart';
 import 'package:dance/core/ui/theme.dart';
+import 'package:dance/core/ui/theme_controller.dart';
 import 'package:dance/features/bookings/bookings_card.dart';
 import 'package:dance/features/bookings/bookings_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUpAll(() async {
@@ -55,12 +57,19 @@ void main() {
     VoidCallback? onOpenSchedule,
     ExternalUrlLauncher? launchExternalUrl,
     double textScale = 1.0,
+    bool showBranch = false,
   }) async {
+    SharedPreferences.setMockInitialValues(
+      showBranch ? {'show_branch': true} : const {},
+    );
+    final prefs = await SharedPreferences.getInstance();
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           branchClockProvider.overrideWithValue(clock),
           bookingsProvider.overrideWith((ref) async => load()),
+          sharedPreferencesProvider.overrideWithValue(prefs),
         ],
         child: MaterialApp(
           theme: AppTheme.light,
@@ -88,15 +97,12 @@ void main() {
     expect(find.text('НОЯ'), findsOneWidget);
     expect(find.text('АРЕНДА ЗАЛА'), findsOneWidget);
     expect(find.text('Средний зал'), findsOneWidget);
-    expect(find.text("D'arky Dance · Главный"), findsOneWidget);
+    expect(find.text("D'arky Dance · Главный"), findsNothing);
     expect(find.text('19:00–20:00'), findsOneWidget);
     expect(find.text('ПН'), findsOneWidget);
     expect(find.textContaining('понедельник'), findsNothing);
     expect(find.text('Отменить запись'), findsNothing);
-    expect(
-      find.text('Для отмены свяжитесь с администратором'),
-      findsOneWidget,
-    );
+    expect(find.text('Для отмены свяжитесь с администратором'), findsOneWidget);
     expect(find.textContaining('не позднее чем за 30 минут'), findsOneWidget);
     expect(find.textContaining('Запись на групповые'), findsNothing);
     expect(find.text('Хотите записаться?'), findsNothing);
@@ -126,6 +132,57 @@ void main() {
       find.descendant(of: badge, matching: find.text('ПН')),
     );
     expect(label.style?.color, AppPalette.light.surface);
+  });
+
+  testWidgets('booking time sits under the hall beside the date badge', (
+    tester,
+  ) async {
+    await pumpScreen(tester, load: () => [rentBooking]);
+
+    final badge = tester.getRect(find.byKey(bookingWeekdayBadgeKey));
+    final hall = tester.getRect(find.text('Средний зал'));
+    final time = tester.getRect(find.text('19:00–20:00'));
+
+    expect(time.left, greaterThan(badge.right));
+    expect(time.top, greaterThanOrEqualTo(hall.bottom));
+    expect(time.bottom, lessThan(badge.bottom));
+    expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('booking-card-4001'))).height,
+      lessThan(160),
+    );
+  });
+
+  testWidgets('compact group booking keeps its action and is shorter', (
+    tester,
+  ) async {
+    await pumpScreen(tester, load: () => [lessonBooking]);
+
+    final card = find.byKey(const ValueKey('booking-card-4002'));
+    expect(
+      find.descendant(of: card, matching: find.text('Отменить запись')),
+      findsOneWidget,
+    );
+    expect(tester.getSize(card).height, lessThan(195));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('branch line appears under time only when enabled', (
+    tester,
+  ) async {
+    await pumpScreen(tester, load: () => [rentBooking], showBranch: true);
+
+    final branch = find.text("D'arky Dance · Главный");
+    final time = tester.getRect(find.text('19:00–20:00'));
+    final branchRect = tester.getRect(branch);
+
+    expect(branch, findsOneWidget);
+    expect(
+      branchRect.left,
+      greaterThan(tester.getRect(find.byKey(bookingWeekdayBadgeKey)).right),
+    );
+    expect(branchRect.top, greaterThan(time.bottom));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('pull-to-refresh reloads bookings', (tester) async {
@@ -329,10 +386,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('2 записи'), findsOneWidget);
     expect(find.text('Отменить запись'), findsOneWidget);
-    expect(
-      find.text('Для отмены свяжитесь с администратором'),
-      findsOneWidget,
-    );
+    expect(find.text('Для отмены свяжитесь с администратором'), findsOneWidget);
     expect(find.text('Хотите записаться?'), findsNothing);
   });
 }

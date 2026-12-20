@@ -17,6 +17,7 @@ WebView больше не используется в auth (D15); всё о нё
 | [03-schedule.png](mockups/03-schedule.png) | Расписание: фильтры, неделя, группа / «индив» / аренда |
 | [14-split-tabs-2340x1080.png](mockups/14-split-tabs-2340x1080.png) | Абонементы и расписание двумя вкладками, 2340×1080 |
 | [17-visits-weekday.png](mockups/17-visits-weekday.png) | Посещения: день недели рядом с датой в карточке |
+| [18-bookings-compact-branch.png](mockups/18-bookings-compact-branch.png) | Эскиз: компактная карточка записи и настройка «Показывать филиал» |
 | [16-visits-groups.png](mockups/16-visits-groups.png) | Посещения: группы по месяцам, сводки и подгрузка |
 | [15-split-tabs-2800x1280.png](mockups/15-split-tabs-2800x1280.png) | То же, 2800×1280 |
 | [07-theme-menu.png](mockups/07-theme-menu.png) | Меню `⋮` справа от выхода |
@@ -48,6 +49,7 @@ WebView больше не используется в auth (D15); всё о нё
 - [src/split-tabs-sketch.html](src/split-tabs-sketch.html) — эскиз разделения абонементов и расписания;
 - [src/visits-groups-sketch.html](src/visits-groups-sketch.html) — эскиз группировки посещений по месяцам;
 - [src/visits-weekday-sketch.html](src/visits-weekday-sketch.html) — эскиз дня недели рядом с датой;
+- [src/bookings-compact-branch-sketch.html](src/bookings-compact-branch-sketch.html) — эскиз компактной записи и настройки «Показывать филиал»;
 - [src/screens.css](src/screens.css) — дизайн-токены, четыре темы, компоненты;
 - [src/fab.html](src/fab.html) — схема границ FAB;
 - [src/icons.html](src/icons.html) — иконка;
@@ -61,6 +63,7 @@ node design/render.mjs
 node design/render-split-tabs.mjs
 node design/render-visits-groups.mjs
 node design/render-visits-weekday.mjs
+node design/render-bookings-compact-branch.mjs
 python design/compose.py
 ```
 

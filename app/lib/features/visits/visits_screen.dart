@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../core/data/data_providers.dart';
 import '../../core/models/paged.dart';
 import '../../core/models/visit.dart';
+import '../../core/settings/app_settings.dart';
 import '../../core/time/branch_clock.dart';
 import '../../core/ui/theme.dart';
 import 'visit_group_card.dart';
@@ -92,6 +93,9 @@ class _VisitsScreenState extends ConsumerState<VisitsScreen> {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final clock = ref.watch(branchClockProvider);
+    final showBranch = ref.watch(
+      appSettingsProvider.select((settings) => settings.showBranch),
+    );
 
     final pages = <AsyncValue<Paged<Visit>>>[
       for (var page = 1; page <= _requestedPages; page++)
@@ -108,9 +112,7 @@ class _VisitsScreenState extends ConsumerState<VisitsScreen> {
     final newestGroupKey = groups.isEmpty ? null : groups.first.key;
     final expandedGroups = expansion.initialized
         ? expansion.expanded
-        : (newestGroupKey == null
-            ? <String>{}
-            : <String>{newestGroupKey});
+        : (newestGroupKey == null ? <String>{} : <String>{newestGroupKey});
 
     if (!expansion.initialized && newestGroupKey != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -125,11 +127,14 @@ class _VisitsScreenState extends ConsumerState<VisitsScreen> {
     final lastPage = pages.last;
     final lastPageItems = lastPage.valueOrNull?.items;
 
-    final hasMore = lastPageItems != null &&
+    final hasMore =
+        lastPageItems != null &&
         lastPageItems.isNotEmpty &&
         total > 0 &&
         visits.length < total;
-    final maxPage = total <= 0 ? 1 : ((total + visitsPageSize - 1) ~/ visitsPageSize);
+    final maxPage = total <= 0
+        ? 1
+        : ((total + visitsPageSize - 1) ~/ visitsPageSize);
 
     _hasMore = hasMore;
     _lastPageLoading = lastPage.isLoading;
@@ -141,8 +146,7 @@ class _VisitsScreenState extends ConsumerState<VisitsScreen> {
     final showList = visits.isNotEmpty;
     final refreshFailed = showList && firstPage.hasError;
     final loadingMore = showList && _requestedPages > 1 && lastPage.isLoading;
-    final loadMoreFailed =
-        showList && _requestedPages > 1 && lastPage.hasError;
+    final loadMoreFailed = showList && _requestedPages > 1 && lastPage.hasError;
 
     return Scaffold(
       backgroundColor: palette.bg,
@@ -226,6 +230,7 @@ class _VisitsScreenState extends ConsumerState<VisitsScreen> {
                           group: group,
                           expanded: isExpanded,
                           clock: clock,
+                          showBranch: showBranch,
                           onToggle: () => _toggleGroup(
                             group,
                             isLastLoadedGroup: index == groups.length - 1,
@@ -268,21 +273,25 @@ class _VisitsHeader extends StatelessWidget {
       children: [
         Text('Посещения', style: text.headlineLarge),
         const SizedBox(height: 5),
-        Text(
-          subtitle,
-          style: text.bodyLarge?.copyWith(color: palette.muted),
-        ),
+        Text(subtitle, style: text.bodyLarge?.copyWith(color: palette.muted)),
       ],
     );
   }
 }
 
-/// A single visit card: date, account/single chip, lesson, teachers, branch.
+/// A single visit card: date, account/single chip, lesson, teachers and an
+/// optional branch line controlled by the "Показывать филиал" setting.
 class VisitCard extends StatelessWidget {
-  const VisitCard({super.key, required this.visit, required this.clock});
+  const VisitCard({
+    super.key,
+    required this.visit,
+    required this.clock,
+    this.showBranch = false,
+  });
 
   final Visit visit;
   final BranchClock clock;
+  final bool showBranch;
 
   @override
   Widget build(BuildContext context) {
@@ -291,7 +300,7 @@ class VisitCard extends StatelessWidget {
     final railColor = visitStyleColor(visit) ?? palette.pink;
     final teachers = visitTeachers(visit);
     final substitution = visitSubstitution(visit);
-    final branch = visitBranchName(visit);
+    final branch = showBranch ? visitBranchName(visit) : null;
 
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -341,7 +350,9 @@ class VisitCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Flexible(child: _ServiceChip(label: visitServiceLabel(visit))),
+                    Flexible(
+                      child: _ServiceChip(label: visitServiceLabel(visit)),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -562,11 +573,7 @@ class _VisitsStateView extends StatelessWidget {
             child: Icon(icon, size: 28, color: accent),
           ),
           const SizedBox(height: 18),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: text.titleLarge,
-          ),
+          Text(title, textAlign: TextAlign.center, style: text.titleLarge),
           const SizedBox(height: 8),
           Text(
             message,

@@ -13,12 +13,14 @@ class VisitGroupCard extends StatelessWidget {
     required this.group,
     required this.expanded,
     required this.clock,
+    required this.showBranch,
     required this.onToggle,
   });
 
   final VisitMonthGroup group;
   final bool expanded;
   final BranchClock clock;
+  final bool showBranch;
   final VoidCallback onToggle;
 
   @override
@@ -84,9 +86,7 @@ class VisitGroupCard extends StatelessWidget {
                           height: 28,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: expanded
-                                ? palette.bg
-                                : palette.pinkSoft,
+                            color: expanded ? palette.bg : palette.pinkSoft,
                             borderRadius: BorderRadius.circular(9),
                           ),
                           child: AnimatedRotation(
@@ -95,9 +95,7 @@ class VisitGroupCard extends StatelessWidget {
                             child: Icon(
                               Icons.keyboard_arrow_up_rounded,
                               size: 19,
-                              color: expanded
-                                  ? palette.ink2
-                                  : palette.pinkDeep,
+                              color: expanded ? palette.ink2 : palette.pinkDeep,
                             ),
                           ),
                         ),
@@ -124,9 +122,7 @@ class VisitGroupCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
               child: Column(
                 children: [
-                  for (var index = 0;
-                      index < group.visits.length;
-                      index++)
+                  for (var index = 0; index < group.visits.length; index++)
                     Padding(
                       padding: EdgeInsets.only(
                         bottom: index == group.visits.length - 1 ? 0 : 8,
@@ -134,6 +130,7 @@ class VisitGroupCard extends StatelessWidget {
                       child: VisitCard(
                         visit: group.visits[index],
                         clock: clock,
+                        showBranch: showBranch,
                       ),
                     ),
                 ],

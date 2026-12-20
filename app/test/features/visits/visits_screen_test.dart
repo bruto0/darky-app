@@ -1,19 +1,31 @@
 import 'package:dance/core/data/data_providers.dart';
 import 'package:dance/core/models/paged.dart';
 import 'package:dance/core/models/visit.dart';
+import 'package:dance/core/settings/app_settings.dart';
 import 'package:dance/core/ui/theme.dart';
+import 'package:dance/core/ui/theme_controller.dart';
 import 'package:dance/features/visits/visits_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<SharedPreferences> _prefs({bool showBranch = false}) async {
+  SharedPreferences.setMockInitialValues(
+    showBranch ? {AppSettingsController.showBranchKey: true} : const {},
+  );
+  return SharedPreferences.getInstance();
+}
 
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('ru_RU');
   });
 
-  testWidgets('renders the first page of visits', (tester) async {
+  testWidgets('renders the first page with branch hidden by default', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -40,6 +52,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(await _prefs()),
           visitsPageProvider.overrideWith(
             (ref, page) async => Paged(
               items: page == 1 ? visits : const <Visit>[],
@@ -48,10 +61,7 @@ void main() {
             ),
           ),
         ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const VisitsScreen(),
-        ),
+        child: MaterialApp(theme: AppTheme.light, home: const VisitsScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -63,7 +73,47 @@ void main() {
     expect(find.text('Абонемент № 514'), findsOneWidget);
     expect(find.text('Разовое занятие'), findsOneWidget);
     expect(find.text('Бачата Dominican flow'), findsOneWidget);
-    expect(find.text('Главный'), findsNWidgets(2));
+    expect(find.text('Главный'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows the branch line when the setting is enabled', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final visit = Visit(
+      id: '2001',
+      title: 'Бачата Dominican flow',
+      visitedAt: DateTime.utc(2026, 11, 17, 18, 30),
+      byAccount: true,
+      serviceNumber: 514,
+      teacherNames: const ['Кальдерон Диего', 'Губина Наталья'],
+      branchName: 'Главный',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(
+            await _prefs(showBranch: true),
+          ),
+          visitsPageProvider.overrideWith(
+            (ref, page) async => Paged(
+              items: page == 1 ? [visit] : const <Visit>[],
+              total: 1,
+              page: page,
+            ),
+          ),
+        ],
+        child: MaterialApp(theme: AppTheme.light, home: const VisitsScreen()),
+        ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Главный'), findsOneWidget);
+    expect(find.byIcon(Icons.place_outlined), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -74,18 +124,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(await _prefs()),
           visitsPageProvider.overrideWith(
-            (ref, page) async => Paged<Visit>(
-              items: const [],
-              total: 0,
-              page: page,
-            ),
+            (ref, page) async =>
+                Paged<Visit>(items: const [], total: 0, page: page),
           ),
         ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const VisitsScreen(),
-        ),
+        child: MaterialApp(theme: AppTheme.light, home: const VisitsScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -123,6 +168,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(await _prefs()),
           visitsPageProvider.overrideWith(
             (ref, page) async => Paged(
               items: page == 1 ? visits : const <Visit>[],
@@ -131,10 +177,7 @@ void main() {
             ),
           ),
         ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const VisitsScreen(),
-        ),
+        child: MaterialApp(theme: AppTheme.light, home: const VisitsScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -175,6 +218,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(await _prefs()),
           visitsPageProvider.overrideWith((ref, page) async {
             requestedPages.add(page);
             return Paged(
@@ -184,10 +228,7 @@ void main() {
             );
           }),
         ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const VisitsScreen(),
-        ),
+        child: MaterialApp(theme: AppTheme.light, home: const VisitsScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -202,9 +243,9 @@ void main() {
     expect(requestedPages, contains(2));
   });
 
-  testWidgets('loads the next page on scroll and drops page-boundary duplicates', (
-    tester,
-  ) async {
+  testWidgets(
+    'loads the next page on scroll and drops page-boundary duplicates',
+    (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -219,7 +260,9 @@ void main() {
       );
     }
 
-    final firstPage = [for (var index = 0; index < 20; index++) fakeVisit(index)];
+      final firstPage = [
+        for (var index = 0; index < 20; index++) fakeVisit(index),
+      ];
     final secondPage = [
       fakeVisit(19), // duplicate on the page boundary
       for (var index = 20; index < 25; index++) fakeVisit(index),
@@ -229,6 +272,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+            sharedPreferencesProvider.overrideWithValue(await _prefs()),
           visitsPageProvider.overrideWith((ref, page) async {
             requestedPages.add(page);
             final items = switch (page) {
@@ -239,10 +283,7 @@ void main() {
             return Paged(items: items, total: 25, page: page);
           }),
         ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const VisitsScreen(),
-        ),
+          child: MaterialApp(theme: AppTheme.light, home: const VisitsScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -259,5 +300,6 @@ void main() {
 
     expect(find.text('25 посещений'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
-  });
+    },
+  );
 }

@@ -8,8 +8,13 @@ import '../ui/theme_controller.dart';
 ///
 /// * [showPoints] hides the bonus chip on the account tab.
 /// * [pointsCategory] names the catalog that points can be spent on.
+/// * [showBranch] controls the branch line in bookings and visit cards.
 class AppSettings {
-  const AppSettings({required this.showPoints, required this.pointsCategory});
+  const AppSettings({
+    required this.showPoints,
+    required this.pointsCategory,
+    this.showBranch = false,
+  });
 
   /// Fallback category for brands without a custom default.
   static const String defaultCategory = 'товары за баллы';
@@ -24,11 +29,17 @@ class AppSettings {
 
   final bool showPoints;
   final String pointsCategory;
+  final bool showBranch;
 
-  AppSettings copyWith({bool? showPoints, String? pointsCategory}) {
+  AppSettings copyWith({
+    bool? showPoints,
+    String? pointsCategory,
+    bool? showBranch,
+  }) {
     return AppSettings(
       showPoints: showPoints ?? this.showPoints,
       pointsCategory: pointsCategory ?? this.pointsCategory,
+      showBranch: showBranch ?? this.showBranch,
     );
   }
 
@@ -36,11 +47,12 @@ class AppSettings {
   bool operator ==(Object other) {
     return other is AppSettings &&
         other.showPoints == showPoints &&
-        other.pointsCategory == pointsCategory;
+        other.pointsCategory == pointsCategory &&
+        other.showBranch == showBranch;
   }
 
   @override
-  int get hashCode => Object.hash(showPoints, pointsCategory);
+  int get hashCode => Object.hash(showPoints, pointsCategory, showBranch);
 }
 
 final appSettingsProvider =
@@ -51,6 +63,7 @@ final appSettingsProvider =
 class AppSettingsController extends Notifier<AppSettings> {
   static const showPointsKey = 'show_points';
   static const pointsCategoryKey = 'points_category';
+  static const showBranchKey = 'show_branch';
 
   @override
   AppSettings build() {
@@ -63,6 +76,7 @@ class AppSettingsController extends Notifier<AppSettings> {
       pointsCategory: storedCategory == null || storedCategory.isEmpty
           ? AppSettings.defaultCategoryFor(brand)
           : storedCategory,
+      showBranch: prefs.getBool(showBranchKey) ?? false,
     );
   }
 
@@ -76,10 +90,19 @@ class AppSettingsController extends Notifier<AppSettings> {
         ? AppSettings.defaultCategoryFor(brand)
         : trimmed;
 
-    state = AppSettings(showPoints: showPoints, pointsCategory: category);
+    state = state.copyWith(showPoints: showPoints, pointsCategory: category);
 
     final prefs = ref.read(sharedPreferencesProvider);
     await prefs.setBool(showPointsKey, showPoints);
     await prefs.setString(pointsCategoryKey, category);
+  }
+
+  /// Shows or hides the branch line in bookings and visit cards.
+  ///
+  /// The setting is shared by both brands and defaults to `false`.
+  Future<void> setShowBranch(bool value) async {
+    if (state.showBranch == value) return;
+    state = state.copyWith(showBranch: value);
+    await ref.read(sharedPreferencesProvider).setBool(showBranchKey, value);
   }
 }

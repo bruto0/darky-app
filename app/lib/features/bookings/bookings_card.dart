@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/models/booking.dart';
+import '../../core/settings/app_settings.dart';
 import '../../core/time/branch_clock.dart';
 import '../../core/ui/theme.dart';
 import 'bookings_logic.dart';
@@ -18,8 +20,9 @@ const ValueKey<String> bookingWeekdayBadgeKey = ValueKey(
   'booking-weekday-badge',
 );
 
-/// Upcoming booking card: date badge with weekday, type, hall, branch and time.
-class BookingCard extends StatelessWidget {
+/// Upcoming booking card: date badge with weekday, type, hall, time and an
+/// optional branch line controlled by the "Показывать филиал" setting.
+class BookingCard extends ConsumerWidget {
   const BookingCard({
     super.key,
     required this.booking,
@@ -34,16 +37,20 @@ class BookingCard extends StatelessWidget {
   final ExternalUrlLauncher? launchExternalUrl;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final text = Theme.of(context).textTheme;
     final start = bookingStart(clock, booking);
     final caption = bookingCaption(booking).toUpperCase();
     final title = bookingTitle(booking);
-    final branch = bookingBranch(booking);
+    final showBranch = ref.watch(
+      appSettingsProvider.select((settings) => settings.showBranch),
+    );
+    final branch = showBranch ? bookingBranch(booking) : null;
     final showCaption = caption != title.toUpperCase();
 
     return Container(
+      key: ValueKey('booking-card-${booking.id}'),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       decoration: BoxDecoration(
         color: palette.surface,
@@ -89,8 +96,27 @@ class BookingCard extends StatelessWidget {
                         height: 1.15,
                       ),
                     ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.schedule_rounded,
+                          size: 15,
+                          color: palette.pinkDeep,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            bookingTimeRange(clock, booking),
+                            style: text.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                     if (branch != null) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(branch, style: text.bodySmall),
                     ],
                   ],
@@ -98,21 +124,6 @@ class BookingCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Icon(_typeIcon, size: 20, color: palette.muted),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Icon(
-                Icons.calendar_today_outlined,
-                size: 16,
-                color: palette.muted,
-              ),
-              const SizedBox(width: 7),
-              Text(
-                bookingTimeRange(clock, booking),
-                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
             ],
           ),
           const SizedBox(height: 14),

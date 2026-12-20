@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D’arky · Virage — компактная запись и показ филиала</title>
+<style>
+  @font-face {
+    font-family: 'Manrope';
+    src: url('../../app/assets/fonts/Manrope-VariableFont_wght.ttf') format('truetype');
+    font-weight: 200 800;
+    font-display: block;
+  }
+  :root {
+    --w: 2200px;
+    --h: 1540px;
+    --bg: #F8F5F8;
+    --paper: #FFFFFF;
+    --ink: #18141D;
+    --ink2: #3F3949;
+    --muted: #8D8697;
+    --line: #ECE7EF;
+    --pink: #C27BA0;
+    --pink-deep: #9E5B7E;
+    --pink-soft: #F6E7EF;
+    --violet: #6C5CE7;
+    --violet-soft: #EFEAFF;
+    --red: #D8424F;
+    --board: #0E0D12;
+    --board-ink: #F4F0F7;
+    --board-muted: #A29AAD;
+    --board-line: #2B2634;
+    --board-panel: rgba(255,255,255,.035);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--board); }
+  body {
+    width: var(--w); height: var(--h); overflow: hidden;
+    color: var(--board-ink); font-family: 'Manrope', 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  svg { display: block; }
+  .icon { width: 24px; height: 24px; color: inherit; flex: 0 0 auto; }
+
+  /* ── presentation board ───────────────────────────────────────────── */
+  .board {
+    width: var(--w); height: var(--h); padding: 30px 40px 22px;
+    display: flex; flex-direction: column;
+    background:
+      radial-gradient(980px 460px at 7% 0%, rgba(194,123,160,.15), transparent 70%),
+      radial-gradient(980px 460px at 94% 100%, rgba(108,92,231,.13), transparent 72%),
+      var(--board);
+  }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+  .eyebrow { color: var(--pink); font-size: 12.5px; line-height: 18px; font-weight: 800; letter-spacing: 2.1px; text-transform: uppercase; }
+  h1 { margin: 5px 0 0; color: #FBF8FD; font-size: 34px; line-height: 41px; font-weight: 800; letter-spacing: -.65px; }
+  .sub { margin: 7px 0 0; max-width: 1120px; color: var(--board-muted); font-size: 14.5px; line-height: 21px; font-weight: 500; }
+  .meta { flex: 0 0 auto; padding-bottom: 3px; text-align: right; color: var(--board-muted); font-size: 12.5px; line-height: 19px; white-space: nowrap; }
+  .meta b { color: var(--board-ink); font-weight: 700; }
+
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; gap: 54px; padding: 10px 0 6px; }
+
+  /* ── phone frame ──────────────────────────────────────────────────── */
+  .preview { flex: 0 0 476px; width: 476px; align-self: center; }
+  .phone-label { display: flex; align-items: center; gap: 9px; margin: 0 0 12px 5px; color: var(--board-ink); font-size: 13px; line-height: 20px; font-weight: 700; white-space: nowrap; }
+  .stage-chip { display: inline-flex; align-items: center; height: 25px; padding: 0 9px; border-radius: 999px; font-size: 10.5px; line-height: 20px; font-weight: 800; letter-spacing: 1.1px; background: var(--pink-deep); color: white; }
+  .soft-label { padding: 3px 9px; border-radius: 999px; border: 1px solid #3A3344; color: #C7BFD2; font-size: 11px; line-height: 17px; font-weight: 700; }
+  .phone-wrap { width: 475.8px; height: 1029.68px; }
+  .phone {
+    position: relative; width: 390px; height: 844px; overflow: hidden;
+    transform: scale(1.22); transform-origin: top left;
+    background: var(--bg); color: var(--ink);
+    border-radius: 28px; border: 1px solid #37313F;
+    box-shadow: 0 22px 56px rgba(0,0,0,.44), 0 0 0 1px rgba(255,255,255,.025) inset;
+  }
+  .status { height: 25px; padding: 7px 18px 0 20px; display: flex; align-items: flex-start; justify-content: space-between; color: var(--ink); }
+  .status .time { font-size: 10px; line-height: 12px; font-weight: 800; letter-spacing: -.1px; }
+  .status-icons { display: flex; align-items: center; gap: 4px; height: 12px; }
+  .screen-head { padding: 2px 20px 0; }
+  .screen-head h2 { margin: 0; color: var(--ink); font-size: 27px; line-height: 32px; font-weight: 800; letter-spacing: -1.08px; }
+  .screen-head .count { margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 20px; font-weight: 500; }
+  .booking-list { margin: 18px 20px 0; display: flex; flex-direction: column; gap: 10px; }
+  .cancel-rule { max-width: 324px; margin: 12px auto 0; color: var(--muted); text-align: center; font-size: 11.5px; line-height: 16px; font-weight: 500; }
+
+  /* ── booking card (matches app typography and spacing) ────────────── */
+  .booking-card {
+    width: 100%; display: flex; flex-direction: column; align-items: stretch;
+    padding: 16px; border-radius: 17px; color: var(--ink);
+    background: var(--paper); border: 1px solid var(--line);
+    box-shadow: 0 4px 14px rgba(0,0,0,.045);
+  }
+  .booking-top { display: flex; align-items: flex-start; }
+  .date-badge { flex: 0 0 62px; width: 62px; padding: 9px 4px; border-radius: 14px; background: var(--pink-soft); text-align: center; overflow: hidden; }
+  .date-badge .day { color: var(--pink-deep); font-size: 22px; line-height: 22px; font-weight: 800; letter-spacing: -.6px; }
+  .date-badge .month { margin-top: 3px; color: var(--pink-deep); font-size: 9.5px; line-height: 14px; font-weight: 800; letter-spacing: .8px; }
+  .date-badge .weekday { width: 24px; height: 24px; margin: 5px auto 0; border-radius: 6px; background: var(--pink-deep); color: var(--surface, #fff); display: grid; place-items: center; color: #fff; font-size: 9.5px; line-height: 9.5px; font-weight: 800; letter-spacing: .4px; }
+  .booking-info { flex: 1; min-width: 0; margin-left: 12px; }
+  .booking-caption { color: var(--pink-deep); font-size: 9.5px; line-height: 14px; font-weight: 800; letter-spacing: 1px; }
+  .booking-hall { margin-top: 3px; color: var(--ink); font-size: 19px; line-height: 21.85px; font-weight: 800; letter-spacing: -.6px; }
+  .booking-branch { margin-top: 4px; color: var(--muted); font-size: 11.5px; line-height: 16px; font-weight: 500; }
+  .booking-time { display: flex; align-items: center; gap: 5px; margin-top: 2px; color: var(--ink); }
+  .booking-time .icon { width: 15px; height: 15px; color: var(--pink-deep); }
+  .booking-time span { font-size: 15px; line-height: 19px; font-weight: 700; letter-spacing: -.2px; }
+  .booking-info .booking-branch.after-branch { margin-top: 2px; }
+  .booking-kind { margin-left: 6px; width: 20px; height: 20px; color: var(--muted); }
+  .booking-time-old { display: flex; align-items: center; gap: 7px; margin-top: 14px; color: var(--ink); }
+  .booking-time-old .icon { width: 16px; height: 16px; color: var(--muted); }
+  .booking-time-old span { font-size: 15px; line-height: 19px; font-weight: 700; letter-spacing: -.2px; }
+  .booking-actions { margin-top: 14px; }
+  .outline-cancel { height: 46px; display: grid; place-items: center; border-radius: 14px; border: 1px solid rgba(216,66,79,.5); color: var(--red); font-size: 13px; line-height: 18px; font-weight: 700; }
+  .rent-note { text-align: right; color: var(--ink2); font-size: 11.5px; line-height: 16px; font-weight: 700; }
+
+  /* bottom navigation */
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; padding: 9px 6px 8px; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; color: var(--muted); }
+  .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; font-size: 11px; line-height: 14px; font-weight: 700; }
+  .nav-glyph { width: 62px; height: 29px; display: grid; place-items: center; border-radius: 999px; }
+  .nav-item.active { color: var(--pink-deep); }
+  .nav-item.active .nav-glyph { background: var(--pink-soft); }
+  .nav-glyph .icon { width: 21px; height: 21px; }
+
+  /* ── right-hand explanation ────────────────────────────────────────── */
+  .details { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 25px; }
+  .section-title { display: flex; align-items: center; gap: 12px; margin: 0; color: #FBF8FD; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -.35px; }
+  .step { display: inline-grid; place-items: center; width: 32px; height: 26px; border-radius: 8px; background: rgba(194,123,160,.18); color: #E3A9C5; font-size: 12px; line-height: 16px; font-weight: 800; letter-spacing: .8px; }
+  .section-desc { margin: 5px 0 0; color: var(--board-muted); font-size: 13.5px; line-height: 20px; font-weight: 500; }
+  .section-desc b { color: #E9E3EF; font-weight: 700; }
+
+  .compare-row { display: flex; align-items: flex-start; gap: 24px; margin-top: 15px; }
+  .sample-col { flex: 0 0 auto; }
+  .sample-label { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #C8C0D2; font-size: 12px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+  .tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 9.5px; line-height: 20px; font-weight: 800; letter-spacing: .8px; }
+  .tag.before { border: 1px solid #3D3548; color: #BDB5C8; }
+  .tag.after { background: var(--pink-deep); color: #fff; }
+  .zoom-before { zoom: 1.44; width: 350px; }
+  .zoom-after { zoom: 1.44; width: 350px; }
+  .sample-card { width: 350px; }
+  .compare-arrow { align-self: center; margin-top: 26px; color: var(--pink); }
+  .compare-arrow .icon { width: 26px; height: 26px; }
+
+  .change-panel { flex: 1; min-width: 380px; padding: 5px 0 0 26px; border-left: 1px solid var(--board-line); }
+  .metric { display: flex; align-items: baseline; gap: 6px; color: #fff; font-size: 38px; line-height: 42px; font-weight: 800; letter-spacing: -1.3px; }
+  .metric .approx { color: var(--pink); font-size: 25px; line-height: 30px; letter-spacing: -.4px; }
+  .metric small { color: #E6D6E4; font-size: 17px; line-height: 24px; font-weight: 700; letter-spacing: -.2px; }
+  .metric-label { margin-top: 1px; color: #D0C7DA; font-size: 12.5px; line-height: 18px; font-weight: 600; }
+  .change-list { margin-top: 15px; display: flex; flex-direction: column; gap: 9px; }
+  .change-item { display: grid; grid-template-columns: 21px 1fr; column-gap: 9px; color: #C7BFD0; font-size: 12.5px; line-height: 18px; font-weight: 500; }
+  .change-item .n { width: 21px; height: 21px; display: grid; place-items: center; border-radius: 7px; background: rgba(108,92,231,.18); color: #C0B5FF; font-size: 10px; line-height: 14px; font-weight: 800; }
+  .change-item b { color: #FAF7FC; font-weight: 700; }
+
+  .branch-block { margin-top: 16px; padding-top: 18px; border-top: 1px solid var(--board-line); }
+  .branch-grid { display: grid; grid-template-columns: 452px 1fr; column-gap: 30px; align-items: start; margin-top: 15px; }
+  .menu-caption { color: #C2BACD; font-size: 11.5px; line-height: 18px; font-weight: 700; letter-spacing: .9px; margin: 0 0 8px 8px; }
+  .menu-caption b { color: #F2EAF4; }
+  .menu-demo { zoom: 1.38; width: 300px; margin-left: 18px; color: var(--ink); }
+  .menu-trigger { margin-left: 262px; width: 30px; height: 22px; display: grid; place-items: center; color: var(--ink); }
+  .menu-trigger .icon { width: 22px; height: 22px; }
+  .menu-pop { position: relative; width: 300px; margin-top: 8px; padding: 6px 0; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 12px 28px rgba(0,0,0,.35); }
+  .menu-pop::before { content: ''; position: absolute; right: 30px; top: -6px; width: 11px; height: 11px; background: var(--paper); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); border-top-left-radius: 2px; }
+  .menu-item { position: relative; height: 54px; display: flex; align-items: center; padding: 0 14px; }
+  .menu-glyph { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 10px; }
+  .menu-glyph .icon { width: 19px; height: 19px; }
+  .glyph-pink { background: var(--pink-soft); color: var(--pink-deep); }
+  .glyph-violet { background: var(--violet-soft); color: var(--violet); }
+  .menu-text { margin-left: 11px; flex: 1; min-width: 0; color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 700; white-space: nowrap; }
+  .menu-chevron { width: 18px; height: 18px; color: var(--muted); margin-left: 5px; }
+  .ui-switch { flex: 0 0 46px; width: 46px; height: 28px; border-radius: 999px; background: #E5E1E8; border: 1px solid #D6D0DB; position: relative; margin-left: 8px; }
+  .ui-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(24,20,29,.24); }
+  .menu-note { margin: 13px 0 0 8px; color: #C9C1D2; font-size: 12.5px; line-height: 19px; font-weight: 500; }
+  .menu-note b { display: block; color: #F6EFF8; font-size: 13px; font-weight: 700; }
+  .menu-note .muted { color: var(--board-muted); }
+
+  .effect-col { min-width: 0; }
+  .effect-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: #DDD4E5; font-size: 11px; line-height: 16px; font-weight: 800; letter-spacing: 1.1px; }
+  .effect-title .line { flex: 1; height: 1px; background: var(--board-line); }
+  .visit-pair { display: flex; gap: 22px; align-items: flex-start; }
+  .variant-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #C7BFD0; font-size: 12px; line-height: 22px; font-weight: 600; white-space: nowrap; }
+  .state-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 9.5px; line-height: 20px; font-weight: 800; letter-spacing: .75px; }
+  .state-pill.off { border: 1px solid #443C50; color: #B7AEC3; }
+  .state-pill.on { background: var(--pink-deep); color: #fff; }
+  .variant-caption { margin-top: 7px; color: var(--board-muted); font-size: 12px; line-height: 18px; font-weight: 500; }
+  .zoom-visit { zoom: 1.42; width: 350px; }
+  .visit-card { width: 350px; overflow: hidden; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 17px; box-shadow: 0 4px 14px rgba(0,0,0,.045); padding: 12px 14px 13px 26px; position: relative; }
+  .visit-rail { position: absolute; left: 10px; top: 12px; bottom: 12px; width: 4px; border-radius: 2px; background: var(--pink); }
+  .visit-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .visit-date { color: var(--muted); font-weight: 700; font-size: 12px; line-height: 16px; letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .visit-service { display: inline-flex; height: 23px; align-items: center; padding: 0 9px; border-radius: 999px; background: var(--pink-soft); color: var(--pink-deep); font-weight: 700; font-size: 11px; line-height: 15px; white-space: nowrap; }
+  .visit-name { margin-top: 6px; color: var(--ink); font-size: 15px; line-height: 19px; font-weight: 700; letter-spacing: -.2px; }
+  .visit-meta { display: flex; align-items: flex-start; gap: 5px; margin-top: 4px; color: var(--muted); }
+  .visit-meta .icon { width: 14px; height: 14px; margin-top: 1.7px; }
+  .visit-meta span { color: var(--muted); font-size: 12.5px; line-height: 17.3px; font-weight: 500; }
+
+  .booking-on { margin-top: 15px; }
+  .booking-on-row { display: flex; gap: 28px; align-items: center; }
+  .branch-explain { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: flex-start; }
+  .pin-callout { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; background: var(--pink-soft); color: var(--pink-deep); display: grid; place-items: center; }
+  .pin-callout .icon { width: 18px; height: 18px; }
+  .branch-explain .copy { padding-top: 1px; color: #C9C1D2; font-size: 12.5px; line-height: 19px; font-weight: 500; }
+  .branch-explain b { color: #FFF; font-weight: 700; }
+  .branch-explain .hint { display: block; margin-top: 3px; color: var(--board-muted); }
+  .shape-note { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; padding: 5px 9px; border: 1px solid var(--board-line); border-radius: 8px; color: #BDB4C8; font-size: 11px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+  .shape-note i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--pink); }
+
+  .foot { flex: 0 0 auto; min-height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 30px; border-top: 1px solid var(--board-line); padding-top: 10px; color: var(--board-muted); font-size: 11px; line-height: 16px; font-weight: 500; }
+  .foot b { color: #E1D9E7; font-weight: 700; }
+</style>
+</head>
+<body>
+<!-- Line icons, drawn inline so the sketch renders offline. -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <defs>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="19" r="1.9" fill="currentColor"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.4v5l3.1 1.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5v4M16 3.5v4M4 10h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.2v-6H9.2v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-groups" viewBox="0 0 24 24"><circle cx="12" cy="8" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 20v-1.2c0-2.9 2.4-5.2 5.5-5.2s5.5 2.3 5.5 5.2V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4.8" cy="9.1" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.6 19.5c0-2.2 1.4-3.8 3.5-4.1M19.2 9.1a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM22.4 19.5c0-2.2-1.4-3.8-3.5-4.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20.2c0-3.2 3-5.7 7-5.7s7 2.5 7 5.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.3-1.1-.7-1.5-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.9 4.9 0 0 0 22 9.3C21.5 5.6 17.2 3 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.6" cy="11.6" r="1.25" fill="currentColor"/><circle cx="9.4" cy="7.5" r="1.25" fill="currentColor"/><circle cx="14.1" cy="6.6" r="1.25" fill="currentColor"/><circle cx="17.3" cy="9.4" r="1.25" fill="currentColor"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12.2" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 8v12.2M12 8C9.6 8 7.3 7.2 7.3 5.5 7.3 4.1 8.7 3.5 10 4c1.5.6 2 4 2 4Zm0 0c2.4 0 4.7-.8 4.7-2.5 0-1.4-1.4-2-2.7-1.5-1.5.6-2 4-2 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.8v5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.15" fill="currentColor"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.2" width="18" height="13.6" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="12.3" cy="4.8" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m10.5 8 2.2-.8 2.4 4-2 2.2.8 6.1M12.2 9.2l-2.4 4.9-2.7 2.2M12.7 13.2l3.8 2.3 1.4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M4.5 8h15l1 12.1h-17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.4 8V6.2a3.6 3.6 0 0 1 7.2 0V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="board">
+  <header class="head">
+    <div>
+      <div class="eyebrow">D’arky · Virage — графический эскиз</div>
+      <h1>Компактная запись и настройка «Показывать филиал»</h1>
+      <p class="sub">Время записи переезжает под название зала, в правый блок рядом с цветным бейджем даты. Название филиала скрыто по умолчанию и появляется в записях и посещениях только после включения настройки.</p>
+    </div>
+    <div class="meta"><b>Записи · Посещения · Меню ⋮</b><br>светлая тема D’arky · Virage использует свою палитру<br>макет · 2200 × 1540</div>
+  </header>
+
+  <main class="stage">
+    <section class="preview">
+      <div class="phone-label"><span class="stage-chip">ПОСЛЕ</span><span>Записи · филиал скрыт</span><span class="soft-label">по умолчанию</span></div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="status">
+            <span class="time">9:41</span>
+            <span class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11"><rect x="0" y="7" width="2.6" height="4" rx=".7" fill="#18141D"/><rect x="3.8" y="5" width="2.6" height="6" rx=".7" fill="#18141D"/><rect x="7.6" y="2.8" width="2.6" height="8.2" rx=".7" fill="#18141D"/><rect x="11.4" y=".5" width="2.6" height="10.5" rx=".7" fill="#18141D"/></svg>
+              <svg width="15" height="12" viewBox="0 0 15 12"><path d="M1 4.6a9.4 9.4 0 0 1 13 0M3.3 7a6.2 6.2 0 0 1 8.4 0M5.8 9.3a2.5 2.5 0 0 1 3.4 0" fill="none" stroke="#18141D" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.5" cy="11" r=".9" fill="#18141D"/></svg>
+              <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".6" y=".8" width="21" height="10.4" rx="3" fill="none" stroke="#18141D" stroke-width="1.2"/><rect x="2.3" y="2.5" width="17.6" height="7" rx="1.7" fill="#18141D"/><rect x="22.8" y="3.6" width="1.8" height="4.8" rx=".8" fill="#18141D"/></svg>
+            </span>
+          </div>
+          <div class="screen-head"><h2>Записи</h2><div class="count">2 записи</div></div>
+
+          <div class="booking-list">
+            <!-- Аренда: без отдельной строки времени -->
+            <article class="booking-card">
+              <div class="booking-top">
+                <div class="date-badge"><div class="day">23</div><div class="month">НОЯ</div><div class="weekday">ПН</div></div>
+                <div class="booking-info">
+                  <div class="booking-caption">АРЕНДА ЗАЛА</div>
+                  <div class="booking-hall">Средний зал</div>
+                  <div class="booking-time"><svg class="icon"><use href="#i-clock"/></svg><span>19:00–20:00</span></div>
+                </div>
+                <svg class="icon booking-kind"><use href="#i-home"/></svg>
+              </div>
+              <div class="booking-actions"><div class="rent-note">Для отмены свяжитесь с администратором</div></div>
+            </article>
+
+            <!-- Групповая запись: действие остаётся на месте -->
+            <article class="booking-card">
+              <div class="booking-top">
+                <div class="date-badge"><div class="day">24</div><div class="month">НОЯ</div><div class="weekday">ВТ</div></div>
+                <div class="booking-info">
+                  <div class="booking-caption">БАЧАТА BEGINNER</div>
+                  <div class="booking-hall">Большой зал</div>
+                  <div class="booking-time"><svg class="icon"><use href="#i-clock"/></svg><span>19:00–20:00</span></div>
+                </div>
+                <svg class="icon booking-kind"><use href="#i-groups"/></svg>
+              </div>
+              <div class="booking-actions"><div class="outline-cancel">Отменить запись</div></div>
+            </article>
+          </div>
+          <div class="cancel-rule">Отмена доступна не позднее чем за 30 минут до начала занятия.</div>
+
+          <nav class="nav">
+            <div class="nav-item"><div class="nav-glyph"><svg class="icon"><use href="#i-card"/></svg></div><span>Абонемент</span></div>
+            <div class="nav-item"><div class="nav-glyph"><svg class="icon"><use href="#i-walk"/></svg></div><span>Посещения</span></div>
+            <div class="nav-item"><div class="nav-glyph"><svg class="icon"><use href="#i-bag"/></svg></div><span>Покупки</span></div>
+            <div class="nav-item active"><div class="nav-glyph"><svg class="icon"><use href="#i-calendar"/></svg></div><span>Записи</span></div>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="details">
+      <!-- 01 / booking card before → after -->
+      <div>
+        <h3 class="section-title"><span class="step">01</span>Карточка записи</h3>
+        <p class="section-desc">Убираем отдельную строку времени с календарём и два отступа. <b>Время остаётся заметным и встаёт под названием зала</b> — справа от бейджа с датой и днём недели.</p>
+        <div class="compare-row">
+          <div class="sample-col">
+            <div class="sample-label"><span class="tag before">СЕЙЧАС</span><span>время — отдельной строкой</span></div>
+            <div class="zoom-before">
+              <article class="booking-card sample-card">
+                <div class="booking-top">
+                  <div class="date-badge"><div class="day">24</div><div class="month">НОЯ</div><div class="weekday">ВТ</div></div>
+                  <div class="booking-info">
+                    <div class="booking-caption">БАЧАТА BEGINNER</div>
+                    <div class="booking-hall">Большой зал</div>
+                    <div class="booking-branch">D’arky Dance · Главный</div>
+                  </div>
+                  <svg class="icon booking-kind"><use href="#i-groups"/></svg>
+                </div>
+                <div class="booking-time-old"><svg class="icon"><use href="#i-calendar"/></svg><span>19:00–20:00</span></div>
+                <div class="booking-actions"><div class="outline-cancel">Отменить запись</div></div>
+              </article>
+            </div>
+          </div>
+          <div class="compare-arrow"><svg class="icon"><use href="#i-arrow"/></svg></div>
+          <div class="sample-col">
+            <div class="sample-label"><span class="tag after">ПОСЛЕ</span><span>время — под залом, филиал скрыт</span></div>
+            <div class="zoom-after">
+              <article class="booking-card sample-card">
+                <div class="booking-top">
+                  <div class="date-badge"><div class="day">24</div><div class="month">НОЯ</div><div class="weekday">ВТ</div></div>
+                  <div class="booking-info">
+                    <div class="booking-caption">БАЧАТА BEGINNER</div>
+                    <div class="booking-hall">Большой зал</div>
+                    <div class="booking-time"><svg class="icon"><use href="#i-clock"/></svg><span>19:00–20:00</span></div>
+                  </div>
+                  <svg class="icon booking-kind"><use href="#i-groups"/></svg>
+                </div>
+                <div class="booking-actions"><div class="outline-cancel">Отменить запись</div></div>
+              </article>
+            </div>
+          </div>
+          <div class="change-panel">
+            <div class="metric"><span class="approx">≈</span>−33 <small>px</small></div>
+            <div class="metric-label">короче каждая карточка записи</div>
+            <div class="change-list">
+              <div class="change-item"><span class="n">1</span><span><b>Время — под залом.</b> В правом блоке, а не отдельной строкой.</span></div>
+              <div class="change-item"><span class="n">2</span><span><b>Бейдж даты</b> с числом, месяцем и днём недели не меняется.</span></div>
+              <div class="change-item"><span class="n">3</span><span><b>Кнопка и действия</b> остаются на месте; для аренды — прежняя подсказка.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 / branch setting -->
+      <div class="branch-block">
+        <h3 class="section-title"><span class="step">02</span>Настройка «Показывать филиал»</h3>
+        <p class="section-desc">Новая строка с переключателем в меню ⋮. <b>По умолчанию — выключено для D’arky и для Virage.</b> Название филиала выводится в карточках записей и посещений только при включённой настройке.</p>
+
+        <div class="branch-grid">
+          <div>
+            <div class="menu-caption"><b>Меню ⋮</b> — новый переключатель</div>
+            <div class="menu-demo">
+              <div class="menu-trigger"><svg class="icon"><use href="#i-dots"/></svg></div>
+              <div class="menu-pop">
+                <div class="menu-item">
+                  <span class="menu-glyph glyph-pink"><svg class="icon"><use href="#i-palette"/></svg></span>
+                  <span class="menu-text">Тема оформления</span>
+                  <svg class="icon menu-chevron"><use href="#i-chevron"/></svg>
+                </div>
+                <div class="menu-item">
+                  <span class="menu-glyph glyph-violet"><svg class="icon"><use href="#i-gift"/></svg></span>
+                  <span class="menu-text">Баллы и товары</span>
+                  <svg class="icon menu-chevron"><use href="#i-chevron"/></svg>
+                </div>
+                <div class="menu-item">
+                  <span class="menu-glyph glyph-pink"><svg class="icon"><use href="#i-pin"/></svg></span>
+                  <span class="menu-text">Показывать филиал</span>
+                  <span class="ui-switch" aria-label="Выключено"></span>
+                </div>
+                <div class="menu-item">
+                  <span class="menu-glyph glyph-violet"><svg class="icon"><use href="#i-info"/></svg></span>
+                  <span class="menu-text">О приложении</span>
+                </div>
+              </div>
+            </div>
+            <div class="menu-note"><b>По умолчанию — выкл.</b>Для обоих брендов. Переключатель применяется сразу и сохраняется на устройстве.</div>
+          </div>
+
+          <div class="effect-col">
+            <div class="effect-title">ПОСЕЩЕНИЯ <span class="line"></span> КАК МЕНЯЕТСЯ КАРТОЧКА</div>
+            <div class="visit-pair">
+              <div class="sample-col">
+                <div class="variant-head"><span class="state-pill off">ВЫКЛ</span><span>по умолчанию</span></div>
+                <div class="zoom-visit">
+                  <article class="visit-card">
+                    <div class="visit-rail"></div>
+                    <div class="visit-top"><span class="visit-date">17.11.2026 · Вт</span><span class="visit-service">Абонемент № 514</span></div>
+                    <div class="visit-name">Бачата · База 2.0</div>
+                    <div class="visit-meta"><svg class="icon"><use href="#i-person"/></svg><span>Наталья Губина · Александр Вечканов</span></div>
+                  </article>
+                </div>
+                <div class="variant-caption">Строки с филиалом нет.</div>
+              </div>
+              <div class="sample-col">
+                <div class="variant-head"><span class="state-pill on">ВКЛ</span><span>филиал в карточке</span></div>
+                <div class="zoom-visit">
+                  <article class="visit-card">
+                    <div class="visit-rail"></div>
+                    <div class="visit-top"><span class="visit-date">17.11.2026 · Вт</span><span class="visit-service">Абонемент № 514</span></div>
+                    <div class="visit-name">Бачата · База 2.0</div>
+                    <div class="visit-meta"><svg class="icon"><use href="#i-person"/></svg><span>Наталья Губина · Александр Вечканов</span></div>
+                    <div class="visit-meta"><svg class="icon"><use href="#i-pin"/></svg><span>Главный</span></div>
+                  </article>
+                </div>
+                <div class="variant-caption">Строка с пином появляется под преподавателями.</div>
+              </div>
+            </div>
+
+            <div class="booking-on">
+              <div class="effect-title">ЗАПИСИ <span class="line"></span> ТО ЖЕ ПРАВИЛО ДЛЯ ФИЛИАЛА</div>
+              <div class="booking-on-row">
+                <div class="sample-col">
+                  <div class="variant-head"><span class="state-pill on">ВКЛ</span><span>филиал под временем</span></div>
+                  <div class="zoom-after">
+                    <article class="booking-card sample-card">
+                      <div class="booking-top">
+                        <div class="date-badge"><div class="day">24</div><div class="month">НОЯ</div><div class="weekday">ВТ</div></div>
+                        <div class="booking-info">
+                          <div class="booking-caption">БАЧАТА BEGINNER</div>
+                          <div class="booking-hall">Большой зал</div>
+                          <div class="booking-time"><svg class="icon"><use href="#i-clock"/></svg><span>19:00–20:00</span></div>
+                          <div class="booking-branch after-branch">D’arky Dance · Главный</div>
+                        </div>
+                        <svg class="icon booking-kind"><use href="#i-groups"/></svg>
+                      </div>
+                      <div class="booking-actions"><div class="outline-cancel">Отменить запись</div></div>
+                    </article>
+                  </div>
+                </div>
+                <div class="branch-explain">
+                  <span class="pin-callout"><svg class="icon"><use href="#i-pin"/></svg></span>
+                  <div class="copy"><b>Название филиала — под временем.</b><span class="hint">Включается тем же переключателем. При выключенной настройке строка не выводится.</span><span class="shape-note"><i></i>высота карточки не меняется</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span><b>Итог:</b> компактнее за счёт переноса времени; филиал — только по настройке, по умолчанию скрыт.</span>
+    <span>D’arky · Virage — графический эскиз интерфейса · 20.12.2026</span>
+  </footer>
+</div>
+</body>
+</html>

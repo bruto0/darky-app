@@ -44,6 +44,7 @@ void main() {
       const AppSettings(
         showPoints: true,
         pointsCategory: AppSettings.darkyDefaultCategory,
+        showBranch: false,
       ),
     );
   });
@@ -54,17 +55,23 @@ void main() {
     final settings = container.read(appSettingsProvider);
     expect(settings.showPoints, isFalse);
     expect(settings.pointsCategory, AppSettings.defaultCategory);
+    expect(settings.showBranch, isFalse);
   });
 
   test('restores saved values', () async {
     final container = await _container(
       brand: AppBrand.virage,
-      stored: {'show_points': true, 'points_category': 'мерч'},
+      stored: {
+        'show_points': true,
+        'points_category': 'мерч',
+        'show_branch': true,
+      },
     );
 
     final settings = container.read(appSettingsProvider);
     expect(settings.showPoints, isTrue);
     expect(settings.pointsCategory, 'мерч');
+    expect(settings.showBranch, isTrue);
   });
 
   test('empty stored category falls back to the default', () async {
@@ -86,7 +93,11 @@ void main() {
 
     expect(
       container.read(appSettingsProvider),
-      const AppSettings(showPoints: true, pointsCategory: 'мерч'),
+      const AppSettings(
+        showPoints: true,
+        pointsCategory: 'мерч',
+        showBranch: false,
+      ),
     );
     expect(prefs.getBool('show_points'), isTrue);
     expect(prefs.getString('points_category'), 'мерч');
@@ -107,11 +118,78 @@ void main() {
       const AppSettings(
         showPoints: true,
         pointsCategory: AppSettings.darkyDefaultCategory,
+        showBranch: false,
       ),
     );
     expect(
       prefs.getString('points_category'),
       AppSettings.darkyDefaultCategory,
+    );
+  });
+
+  test('branch visibility is hidden by default for both brands', () async {
+    for (final brand in AppBrand.values) {
+      final container = await _container(brand: brand);
+
+      expect(
+        container.read(appSettingsProvider).showBranch,
+        isFalse,
+        reason: brand.name,
+      );
+    }
+  });
+
+  test(
+    'setShowBranch updates state and persists without changing points',
+    () async {
+      final container = await _container(
+        brand: AppBrand.darky,
+        stored: {
+          'show_points': true,
+          'points_category': 'мерч',
+          'show_branch': false,
+        },
+      );
+      final prefs = container.read(sharedPreferencesProvider);
+
+      await container.read(appSettingsProvider.notifier).setShowBranch(true);
+
+      expect(
+        container.read(appSettingsProvider),
+        const AppSettings(
+          showPoints: true,
+          pointsCategory: 'мерч',
+          showBranch: true,
+        ),
+      );
+      expect(prefs.getBool('show_branch'), isTrue);
+      expect(prefs.getBool('show_points'), isTrue);
+      expect(prefs.getString('points_category'), 'мерч');
+
+      await container.read(appSettingsProvider.notifier).setShowBranch(false);
+
+      expect(container.read(appSettingsProvider).showBranch, isFalse);
+      expect(prefs.getBool('show_branch'), isFalse);
+    },
+  );
+
+  test('saving points keeps the branch visibility setting', () async {
+    final container = await _container(
+      brand: AppBrand.virage,
+      stored: {'show_branch': true},
+    );
+
+    await container
+        .read(appSettingsProvider.notifier)
+        .save(showPoints: true, pointsCategory: 'мерч');
+
+    final settings = container.read(appSettingsProvider);
+    expect(settings.showPoints, isTrue);
+    expect(settings.pointsCategory, 'мерч');
+    expect(settings.showBranch, isTrue);
+    expect(
+      container.read(sharedPreferencesProvider).getBool('show_branch'),
+      isTrue,
     );
   });
 }
