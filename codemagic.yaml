@@ -28,11 +28,11 @@ workflows:
       flutter: 3.50.0
       xcode: latest
       cocoapods: default
-      cache:
-        cache_paths:
-          - $HOME/.pub-cache
-          - $HOME/Library/Caches/CocoaPods
-          - $HOME/Library/Developer/Xcode/DerivedData
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/Library/Caches/CocoaPods
+        - $HOME/Library/Developer/Xcode/DerivedData
     triggering:
       events:
         - push
@@ -70,11 +70,11 @@ workflows:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: ru.impulsecrm.darky
-      cache:
-        cache_paths:
-          - $HOME/.pub-cache
-          - $HOME/Library/Caches/CocoaPods
-          - $HOME/Library/Developer/Xcode/DerivedData
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/Library/Caches/CocoaPods
+        - $HOME/Library/Developer/Xcode/DerivedData
     # No triggering block: this workflow is started manually from Codemagic.
     scripts:
       - name: Flutter doctor
@@ -129,11 +129,11 @@ workflows:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: ru.impulsecrm.virage
-      cache:
-        cache_paths:
-          - $HOME/.pub-cache
-          - $HOME/Library/Caches/CocoaPods
-          - $HOME/Library/Developer/Xcode/DerivedData
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/Library/Caches/CocoaPods
+        - $HOME/Library/Developer/Xcode/DerivedData
     # No triggering block: this workflow is started manually from Codemagic.
     scripts:
       - name: Flutter doctor
