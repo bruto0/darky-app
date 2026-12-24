@@ -5,6 +5,10 @@
 #   * ios-darky   — manual signed IPA for ru.impulsecrm.darky.
 #   * ios-virage  — manual signed IPA for ru.impulsecrm.virage.
 #
+# ios-darky also uploads the signed IPA to App Store Connect for TestFlight.
+# Only the Darky App Store Connect app record is configured (Apple ID
+# 6844405213, SKU darky1); Virage still builds an IPA without publishing.
+#
 # Signing is manual, with .p12 certificates and .mobileprovision profiles
 # uploaded to Codemagic under:
 #   Team settings -> codemagic.yaml settings -> Code signing identities
@@ -56,6 +60,9 @@ workflows:
     name: iOS Darky signed IPA
     max_build_duration: 90
     instance_type: mac_mini_m2
+    integrations:
+      # App Store Connect API key name in Codemagic (role: App Manager).
+      app_store_connect: Nikita
     environment:
       flutter: 3.50.0
       xcode: latest
@@ -99,6 +106,17 @@ workflows:
     artifacts:
       - dist/ios/Darky-*.ipa
       - app/build/ios/archive/*.xcarchive
+    publishing:
+      app_store_connect:
+        # Upload the IPA to App Store Connect. Do not submit it to App Store
+        # review. The "Internal testers" TestFlight group is internal: when
+        # automatic distribution is enabled, App Store Connect assigns every
+        # processed build to it automatically. Listing such a group in
+        # beta_groups makes Apple reject the explicit assignment (HTTP 422).
+        # If that group uses manual distribution instead, add:
+        #   beta_groups:
+        #     - Internal testers
+        auth: integration
 
   ios-virage:
     name: iOS Virage signed IPA
