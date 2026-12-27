@@ -33,10 +33,10 @@
 Артефакты не перезаписывают друг друга:
 
 ```text
-dist/darky/Darky-1.6.6-29.apk
-dist/darky/Darky-1.6.6-29.aab
-dist/virage/Virage-1.6.6-29.apk
-dist/virage/Virage-1.6.6-29.aab
+dist/darky/Darky-1.6.7-30.apk
+dist/darky/Darky-1.6.7-30.aab
+dist/virage/Virage-1.6.7-30.apk
+dist/virage/Virage-1.6.7-30.aab
 ```
 
 Внутри `app/build` Flutter также использует разные имена:
