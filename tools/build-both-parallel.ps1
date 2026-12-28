@@ -7,12 +7,20 @@ Creates one reusable git worktree per brand, runs the normal build-brand.ps1
 against each root in a separate process, then publishes the verified artifacts
 to dist/<flavor>. Worker outputs, logs and timings live in .tmp-parallel-build.
 The app/ directory must have no uncommitted changes because workers build HEAD.
+
+Use -ApkOnly for a faster local build without AABs. Add -SkipUpload to keep
+those APKs off Yandex Disk, as build-install-both.ps1 does.
 #>
 [CmdletBinding()]
 param(
     # Each worker gets fewer MB than the 8 GB configured for an ordinary build.
     [ValidateRange(1024, 16384)]
-    [int]$GradleHeapMb = 6144
+    [int]$GradleHeapMb = 6144,
+
+    # Build only the APKs for a fast local install. AABs are not published or
+    # uploaded in this mode.
+    [switch]$ApkOnly,
+    [switch]$SkipUpload
 )
 
 $ErrorActionPreference = 'Stop'
@@ -121,13 +129,16 @@ function Get-WorkerCommand {
     $worker = Join-Path $workerRoot $Flavor
     $timingPath = Join-Path $logRoot "$Flavor.timing.json"
     $logPath = Join-Path $logRoot "$Flavor.log"
+    $brandArguments = "-Brand $(Quote-PsLiteral $Flavor) -Root $(Quote-PsLiteral $worker)"
+    if ($ApkOnly) { $brandArguments += ' -ApkOnly' }
+    if ($SkipUpload) { $brandArguments += ' -SkipUpload' }
     $lines = @(
         '$ErrorActionPreference = ''Stop'''
         '$ProgressPreference = ''SilentlyContinue'''
         '$sw = [Diagnostics.Stopwatch]::StartNew()'
         '$exitCode = 0'
         'try {'
-        "    & $(Quote-PsLiteral (Join-Path $PSScriptRoot 'build-brand.ps1')) -Brand $(Quote-PsLiteral $Flavor) -Root $(Quote-PsLiteral $worker) *> $(Quote-PsLiteral $logPath)"
+        "    & $(Quote-PsLiteral (Join-Path $PSScriptRoot 'build-brand.ps1')) $brandArguments *> $(Quote-PsLiteral $logPath)"
         '    if (-not $?) { throw ''build-brand.ps1 reported failure'' }'
         '} catch {'
         '    $exitCode = 1'
@@ -220,7 +231,8 @@ foreach ($flavor in $flavors) {
     $sourceDir = Join-Path $workerRoot "$flavor\dist\$flavor"
     $destDir = Join-Path $root "dist\$flavor"
     New-Item -ItemType Directory -Force -Path $destDir | Out-Null
-    foreach ($extension in @('apk', 'aab')) {
+    $extensions = if ($ApkOnly) { @('apk') } else { @('apk', 'aab') }
+    foreach ($extension in $extensions) {
         $name = "$label-$versionForFile.$extension"
         $source = Join-Path $sourceDir $name
         if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
@@ -251,6 +263,8 @@ $report = [ordered]@{
     startedAt = $startedAt
     finishedAt = [DateTime]::Now.ToString('o')
     gradleHeapMbPerWorker = $GradleHeapMb
+    apkOnly = [bool]$ApkOnly
+    skippedUpload = [bool]$SkipUpload
     prepareSeconds = [math]::Round($prep.Elapsed.TotalSeconds, 3)
     buildSeconds = [math]::Round($build.Elapsed.TotalSeconds, 3)
     totalSeconds = [math]::Round($total.Elapsed.TotalSeconds, 3)
