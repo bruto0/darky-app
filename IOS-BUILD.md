@@ -88,14 +88,26 @@ flutter build ios --release --no-codesign
 
 ## Codemagic
 
-В репозитории есть [codemagic.yaml](../codemagic.yaml) с ручным workflow
-`ios-release`. Для него нужны загруженные в Codemagic:
+В репозитории есть [codemagic.yaml](../codemagic.yaml) с ручными workflow:
+
+- `ios-darky` — подписанный IPA для `ru.impulsecrm.darky`;
+- `ios-virage` — подписанный IPA для `ru.impulsecrm.virage`.
+
+Оба workflow собирают IPA, загружают его в App Store Connect для TestFlight
+через интеграцию `Nikita` и не отправляют сборку на ревью в App Store.
+Workflow `ios-checks` запускает `flutter analyze` и тесты на push/pull request.
+Для ручных workflow нужны загруженные в Codemagic:
 
 - App Store distribution `.p12`;
 - App Store provisioning profiles для `ru.impulsecrm.darky` и
   `ru.impulsecrm.virage`.
 
-Workflow собирает только `.ipa` и не публикует его в TestFlight/App Store.
+Записи приложений в App Store Connect:
+
+| Бренд | Bundle ID | Apple ID | SKU |
+|---|---|---|---|
+| Darky | `ru.impulsecrm.darky` | 6844405213 | `darky1` |
+| Virage | `ru.impulsecrm.virage` | 6855439090 | `virage1` |
 
 ## Частые проблемы
 

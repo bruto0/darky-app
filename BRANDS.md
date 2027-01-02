@@ -99,3 +99,8 @@ Bundle ID: `ru.impulsecrm.darky` и `ru.impulsecrm.virage`.
 D'arky/Дарки и Virage/Вираж. Иконки — `AppIcon` и `AppIcon-Virage`.
 Готовые файлы: `dist/ios/Darky-<version>.ipa` и
 `dist/ios/Virage-<version>.ipa`.
+
+Оба iOS-workflow в Codemagic (`ios-darky`, `ios-virage`) загружают IPA в
+App Store Connect для TestFlight. Записи: Darky — Apple ID 6844405213, SKU
+`darky1`; Virage — Apple ID 6855439090, SKU `virage1`. На ревью в App Store
+сборки не отправляются.
