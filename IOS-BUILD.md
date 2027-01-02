@@ -96,6 +96,10 @@ flutter build ios --release --no-codesign
 Оба workflow собирают IPA, загружают его в App Store Connect для TestFlight
 через интеграцию `Nikita` и не отправляют сборку на ревью в App Store.
 Workflow `ios-checks` запускает `flutter analyze` и тесты на push/pull request.
+Перед настройкой подписи каждый workflow выбирает бренд через
+`./tools/ios-build-brand.sh <brand> --prepare`: `xcode-project use-profiles`
+определяет bundle ID по `Brand.xcconfig`, поэтому к этому моменту он уже
+должен соответствовать собираемому приложению.
 Для ручных workflow нужны загруженные в Codemagic:
 
 - App Store distribution `.p12`;

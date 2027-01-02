@@ -4,10 +4,16 @@
 # Usage:
 #   ./tools/ios-build-brand.sh darky
 #   ./tools/ios-build-brand.sh virage
+#   ./tools/ios-build-brand.sh virage --prepare
 #
 # The script temporarily updates app/ios/Brand.xcconfig and the localized
 # InfoPlist.strings, runs the Flutter build and copies the IPA to
 # dist/ios/<Brand>-<version>.ipa. It restores the tracked files afterwards.
+#
+# With --prepare it only writes the brand config and localized strings and
+# leaves them in place. Codemagic uses this before xcode-project use-profiles:
+# that command resolves the bundle ID from Brand.xcconfig, so the brand must
+# be selected before signing is configured.
 
 set -euo pipefail
 
@@ -18,6 +24,12 @@ fi
 
 BRAND_INPUT="$1"
 shift
+
+PREPARE_ONLY=0
+if [ "${1:-}" = "--prepare" ]; then
+  PREPARE_ONLY=1
+  shift
+fi
 
 case "$(printf '%s' "$BRAND_INPUT" | tr '[:upper:]' '[:lower:]')" in
   darky|дарки)
@@ -64,6 +76,15 @@ EOF
 
 cp "$ROOT_DIR/brand/ios/$BRAND/en.lproj/InfoPlist.strings" "$STRINGS_EN"
 cp "$ROOT_DIR/brand/ios/$BRAND/ru.lproj/InfoPlist.strings" "$STRINGS_RU"
+
+if [ "$PREPARE_ONLY" -eq 1 ]; then
+  # Keep the selected brand in the workspace for the following signing and
+  # build steps; do not restore the previous brand on exit.
+  trap - EXIT
+  rm -rf "$BACKUP_DIR"
+  echo "Prepared $BRAND_LABEL iOS settings: bundle ID $BUNDLE_ID, icon $ICON_NAME"
+  exit 0
+fi
 
 VERSION="$(awk '/^version:/ {print $2; exit}' "$APP_DIR/pubspec.yaml")"
 VERSION_FOR_FILE="${VERSION/+/-}"

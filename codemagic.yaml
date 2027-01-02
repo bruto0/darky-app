@@ -94,6 +94,10 @@ workflows:
       - name: Configure iOS code signing
         script: |
           set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          # use-profiles resolves the bundle ID from Brand.xcconfig, so select
+          # the brand before configuring signing.
+          ./tools/ios-build-brand.sh darky --prepare
           cd "$CM_BUILD_DIR/app"
           xcode-project use-profiles \
             --archive-method=app-store \
@@ -156,6 +160,10 @@ workflows:
       - name: Configure iOS code signing
         script: |
           set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          # use-profiles resolves the bundle ID from Brand.xcconfig, so select
+          # the brand before configuring signing.
+          ./tools/ios-build-brand.sh virage --prepare
           cd "$CM_BUILD_DIR/app"
           xcode-project use-profiles \
             --archive-method=app-store \
